@@ -52,6 +52,7 @@ aab_testing_statistical_analysis/
 │   └── aab_test_app_analysis.ipynb  # Storytelling ejecutivo
 |   └── data_cleaning_pipeline.py    # Pipeline de limpieza de datos
 ├── src/
+│   ├── data/             # Scripts de limpieza de datos (data_cleaning.py, run_cleaning.py)
 │   ├── features/         # Lógica central (ab_testing.py, eda_metrics.py, funnel_metrics.py)
 │   └── visualization/    # Gráficos estáticos e interactivos (eda_charts.py, funnel_charts.py)
 ├── .gitignore            # Exclusiones del repositorio
