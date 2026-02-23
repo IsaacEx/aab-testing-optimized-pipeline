@@ -56,8 +56,9 @@ aab_testing_statistical_analysis/
 │   ├── features/         # Lógica central (ab_testing.py, eda_metrics.py, funnel_metrics.py)
 │   └── visualization/    # Gráficos estáticos e interactivos (eda_charts.py, funnel_charts.py)
 ├── .gitignore            # Exclusiones del repositorio
-├── environment.yml    # Entorno virtual estricto (Conda)
-├── LICENSE            # Permisos MIT
+├── environment.yml       # Entorno virtual estricto (Conda)
+├── requirements.txt      # Entorno virtual estricto (Pip)
+├── LICENSE               # Permisos MIT
 └── README.md          # Documentación maestra
 ```
 
@@ -87,7 +88,7 @@ python -m venv venv
 source venv/bin/activate  # En Windows usa: venv\Scripts\activate
 
 # Instala el stack del proyecto
-pip install pandas>=3.0 pyarrow numpy scipy statsmodels matplotlib seaborn plotly ipywidgets jupyterlab
+pip install -r requirements.txt
 ```
 
 ---

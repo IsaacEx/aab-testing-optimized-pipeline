@@ -1,0 +1,13 @@
+pandas>=3.0
+pyarrow
+numpy
+scipy
+statsmodels
+matplotlib
+seaborn
+jupyterlab
+ipykernel
+scikit-learn
+nbformat
+plotly
+ipywidgets
