@@ -1,0 +1,21 @@
+name: aab_testing_app
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python>=3.12
+  - pandas>=3.0
+  - pyarrow
+  - numpy
+  - scipy
+  - statsmodels
+  - matplotlib
+  - seaborn
+  - jupyterlab
+  - ipykernel
+  - scikit-learn
+  - nbformat
+  - pip
+  - pip:
+      - plotly
+      - ipywidgets

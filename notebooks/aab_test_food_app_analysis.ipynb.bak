@@ -1,0 +1,1538 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<b>¡Hola Isaac!</b>\n",
+    "\n",
+    "Mi nombre es Alejandro Abia y tengo el gusto de revisar tu proyecto.\n",
+    "\n",
+    "A continuación, encontrarás mis comentarios en celdas pintadas de tres colores (verde, amarillo y rojo), a manera de semáforo. Por favor, <b>no las borres ni muevas de posición</b> mientras dure el proceso de revisión.\n",
+    "\n",
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Éxito</b> <a class=\"tocSkip\"></a>\n",
+    "En celdas verdes encontrarás comentarios en relación a tus aciertos y fortalezas.\n",
+    "</div>\n",
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Atención</b> <a class=\"tocSkip\"></a>\n",
+    "Utilizaré el color amarillo para llamar tu atención, expresar algo importante o compartirte alguna idea de valor.\n",
+    "</div>\n",
+    "<div class=\"alert alert-block alert-danger\">\n",
+    "<b>A resolver</b> <a class=\"tocSkip\"></a>\n",
+    "En rojo emitiré aquellos puntos que podrían impedir que el proyecto se ejecute correctamente. No son errores, sino oportunidades importantes de mejora.\n",
+    "</div>\n",
+    "<div class=\"alert alert-block alert-info\">\n",
+    "<b>Comentario estudiante</b> <a class=\"tocSkip\"></a>\n",
+    "Si durante la revisión deseas dejarme algún comentario, por favor utiliza celdas azules como esta.\n",
+    "</div>\n",
+    "Tu proyecto será considerado aprobado cuando las observaciones en rojo hayan sido atendidas.  \n",
+    "¡Empecemos!"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# ANÁLISIS DE COMPORTAMIENTO DE USUARIOS EN APP DE ALIMENTOS\n",
+    "\n",
+    "Como analistas de datos para una empresa emergente de productos alimenticios, nuestro objetivo es mejorar la experiencia del usuario en la aplicación móvil para incrementar la retención y las conversiones.\n",
+    "\n",
+    "Actualmente, el equipo de diseño ha propuesto una actualización visual que incluye nuevas fuentes. Sin embargo, es crucial contar con evidencia para asegurar que este cambio no afectará negativamente la interacción del usuario antes de implementarlo para todos.\n",
+    "\n",
+    "**Objetivos del Análisis**\n",
+    "\n",
+    "Para tomar una decisión informada, este análisis se centrará en dos áreas clave:\n",
+    "\n",
+    "* **Analizar el Embudo de Conversión:** Identificar cómo los usuarios navegan por la aplicación, desde la primera interacción hasta la compra, para detectar en qué etapas se pierden y encontrar oportunidades de mejora.\n",
+    "* **Evaluar un Experimento A/A/B:** Determinar con rigor estadístico si el cambio de fuentes tiene un impacto significativo en el comportamiento del usuario. Para ello, se comparará un grupo de prueba (con las nuevas fuentes) contra dos grupos de control (con las fuentes antiguas).\n",
+    "\n",
+    "**Plan de Trabajo**\n",
+    "\n",
+    "El proyecto se desarrollará siguiendo estos cinco pasos:\n",
+    "\n",
+    "* **Paso 1:** Importación de las librerías y carga de los datos.\n",
+    "* **Paso 2:** Preprocesamiento de los datos para el análisis.\n",
+    "* **Paso 3:** Análisis exploratorio para entender las características generales de los datos.\n",
+    "* **Paso 4:** Estudio del embudo de eventos para medir la conversión en cada etapa.\n",
+    "* **Paso 5:** Análisis estadístico de los resultados del experimento A/A/B."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Paso 1: Importación de Librerías y Carga de Datos\n",
+    "\n",
+    "Comenzaremos importando las librerías necesarias para este análisis. Estas permiten la manipulación de datos (pandas, numpy), la creación de visualizaciones (matplotlib) y la realización de análisis estadísticos (scipy)."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Importación de líbrerias\n",
+    "import pandas as pd\n",
+    "import numpy as np\n",
+    "import matplotlib.pyplot as plt\n",
+    "import seaborn as sns\n",
+    "import scipy.stats as st\n",
+    "import math as mt"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Acierto o fortaleza</b> <a class=\"tocSkip\"></a><br>\n",
+    "En la celda [1], las importaciones (pandas, numpy, matplotlib, seaborn, scipy.stats y math) cubren correctamente manipulación, visualización y pruebas estadísticas. Esto te permite trabajar con marcos de datos, visualizar embudos y ejecutar pruebas de hipótesis sin dependencias adicionales. Muy bien: mantener este set base ordenado y sin redundancias facilita reproducibilidad y evita conflictos de versiones.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Ahora cargaremos los datos que se utilizarán en el análisis posterior."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th>EventName</th>\n",
+       "      <th>DeviceIDHash</th>\n",
+       "      <th>EventTimestamp</th>\n",
+       "      <th>ExpId</th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>0</th>\n",
+       "      <td>MainScreenAppear</td>\n",
+       "      <td>4575588528974610257</td>\n",
+       "      <td>1564029816</td>\n",
+       "      <td>246</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>1</th>\n",
+       "      <td>MainScreenAppear</td>\n",
+       "      <td>7416695313311560658</td>\n",
+       "      <td>1564053102</td>\n",
+       "      <td>246</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "          EventName         DeviceIDHash  EventTimestamp  ExpId\n",
+       "0  MainScreenAppear  4575588528974610257      1564029816    246\n",
+       "1  MainScreenAppear  7416695313311560658      1564053102    246"
+      ]
+     },
+     "execution_count": 2,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "# Carga de los datos\n",
+    "events = pd.read_csv('/datasets/logs_exp_us.csv', sep = '\\t')\n",
+    "events.head(2)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Oportunidad de mejora</b> <a class=\"tocSkip\"></a><br>\n",
+    "En la celda [2], cargas el CSV con <code>read_csv</code> y <code>sep='\\t'</code>. Vale la pena robustecer la lectura: definir <code>dtype</code> (por ejemplo, <code>{'DeviceIDHash': 'int64', 'ExpId': 'int16'}</code> o convertir <code>ExpId</code> a <code>category</code>), activar <code>low_memory=False</code> y, si lo deseas, parsear fechas desde el inicio con <code>parse_dates</code>. ¿Por qué? Así reduces cambios de tipo posteriores, ahorras memoria y evitas sorpresas en plataformas distintas. Ganancia: lecturas más rápidas y tipos consistentes. Acción: <code>pd.read_csv(path, sep='\\t', dtype={'ExpId':'int16'}, low_memory=False)</code> y luego castear <code>event_name</code>/<code>exp_id</code> a <code>category</code>.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Paso 2: Preprocesamiento de los Datos para el Análisis\n",
+    "\n",
+    "Para garantizar la integridad tanto de los datos como de los resultados del análisis, realizaremos una revisión, limpieza y preprocesamiento del conjunto de datos.\n",
+    "\n",
+    "Comenzaremos comprobando el estado actual de los datos."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th>EventName</th>\n",
+       "      <th>DeviceIDHash</th>\n",
+       "      <th>EventTimestamp</th>\n",
+       "      <th>ExpId</th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>0</th>\n",
+       "      <td>MainScreenAppear</td>\n",
+       "      <td>4575588528974610257</td>\n",
+       "      <td>1564029816</td>\n",
+       "      <td>246</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>1</th>\n",
+       "      <td>MainScreenAppear</td>\n",
+       "      <td>7416695313311560658</td>\n",
+       "      <td>1564053102</td>\n",
+       "      <td>246</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>2</th>\n",
+       "      <td>PaymentScreenSuccessful</td>\n",
+       "      <td>3518123091307005509</td>\n",
+       "      <td>1564054127</td>\n",
+       "      <td>248</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>3</th>\n",
+       "      <td>CartScreenAppear</td>\n",
+       "      <td>3518123091307005509</td>\n",
+       "      <td>1564054127</td>\n",
+       "      <td>248</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>4</th>\n",
+       "      <td>PaymentScreenSuccessful</td>\n",
+       "      <td>6217807653094995999</td>\n",
+       "      <td>1564055322</td>\n",
+       "      <td>248</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "                 EventName         DeviceIDHash  EventTimestamp  ExpId\n",
+       "0         MainScreenAppear  4575588528974610257      1564029816    246\n",
+       "1         MainScreenAppear  7416695313311560658      1564053102    246\n",
+       "2  PaymentScreenSuccessful  3518123091307005509      1564054127    248\n",
+       "3         CartScreenAppear  3518123091307005509      1564054127    248\n",
+       "4  PaymentScreenSuccessful  6217807653094995999      1564055322    248"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "<class 'pandas.core.frame.DataFrame'>\n",
+      "RangeIndex: 244126 entries, 0 to 244125\n",
+      "Data columns (total 4 columns):\n",
+      " #   Column          Non-Null Count   Dtype \n",
+      "---  ------          --------------   ----- \n",
+      " 0   EventName       244126 non-null  object\n",
+      " 1   DeviceIDHash    244126 non-null  int64 \n",
+      " 2   EventTimestamp  244126 non-null  int64 \n",
+      " 3   ExpId           244126 non-null  int64 \n",
+      "dtypes: int64(3), object(1)\n",
+      "memory usage: 7.5+ MB\n"
+     ]
+    },
+    {
+     "data": {
+      "text/plain": [
+       "None"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    }
+   ],
+   "source": [
+    "# Diagnóstico inicial\n",
+    "display(events.head())\n",
+    "display(events.info())"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Acierto o fortaleza</b> <a class=\"tocSkip\"></a><br>\n",
+    "Buen diagnóstico inicial en la celda [3] usando <code>head()</code> e <code>info()</code>. Verificaste ausencia de nulos y tipos base correctos antes de transformar, lo cual es clave para no construir sobre supuestos falsos. Esto asegura que los pasos de limpieza se justifiquen con evidencia y no por costumbre. Continúa validando así cada transformación importante.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "A partir de este diagnóstico inicial, podemos extraer las siguientes observaciones clave:\n",
+    "\n",
+    "* No se encontraron valores nulos en ninguna columna.\n",
+    "* Los nombres actuales de las columnas utilizan el formato CamelCase. Se renombrarán para mejorar la legibilidad y consistencia.\n",
+    "* La columna `EventTimestamp` está en formato de marca de tiempo Unix (int64). Es necesario convertirla a un tipo de dato de fecha y hora (`datetime`).\n",
+    "\n",
+    "A continuación, procederemos a implementar dichas correcciones."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Renombrar las columnas\n",
+    "events.columns = ['event_name', 'user_id', 'event_datetime', 'exp_id']"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Conversión de la marca de tiempo a un formato de fecha y hora\n",
+    "events['event_datetime'] = pd.to_datetime(events['event_datetime'], unit = 's')"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Acierto o fortaleza</b> <a class=\"tocSkip\"></a><br>\n",
+    "Las celdas [4]-[7] muestran un preprocesamiento cuidadoso: renombraste a <code>snake_case</code>, convertiste <code>event_datetime</code> de Unix a <code>datetime</code> y generaste <code>event_date</code> para análisis diarios. Esto mejora legibilidad, coherencia y habilita agregaciones temporales limpias. Bien visto que la fecha diaria se use para historizar y filtrar periodos.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Creación de columna con la fecha\n",
+    "events['event_date'] = events['event_datetime'].dt.date "
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Conversión de \"event_date\" a formato fecha\n",
+    "events['event_date'] = pd.to_datetime(events['event_date'])"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Número de registros duplicados: 413\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Verificación de registros duplicados\n",
+    "print('Número de registros duplicados:', events.duplicated().sum())"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Oportunidad de mejora</b> <a class=\"tocSkip\"></a><br>\n",
+    "En la celda [8], detectas 413 duplicados con <code>events.duplicated()</code>. Sería útil inspeccionar su naturaleza antes de eliminarlos: a veces hay eventos idénticos de sistemas de tracking que no deben borrarse. Si los duplicados completos son verdaderamente registros repetidos, perfecto; si no, conviene deduplicar por un subconjunto como <code>['user_id','event_datetime','event_name']</code>. Consecuencia: eliminar de más puede sesgar frecuencias de eventos. Acción: mostrar una muestra con <code>events[events.duplicated()].head()</code> y, si aplica, usar <code>drop_duplicates(subset=[...])</code>.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Número de registros duplicados: 0\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Eliminación y comprobación de duplicados\n",
+    "events = events.drop_duplicates()\n",
+    "print('Número de registros duplicados:', events.duplicated().sum())"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Acierto o fortaleza</b> <a class=\"tocSkip\"></a><br>\n",
+    "En la celda [9], eliminas duplicados y verificas de nuevo. Este ciclo (detectar → actuar → comprobar) es una buena práctica que reduce errores silenciosos. Gracias a esto, las métricas siguientes se calculan sobre un set depurado y consistente.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/html": [
+       "<div>\n",
+       "<style scoped>\n",
+       "    .dataframe tbody tr th:only-of-type {\n",
+       "        vertical-align: middle;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe tbody tr th {\n",
+       "        vertical-align: top;\n",
+       "    }\n",
+       "\n",
+       "    .dataframe thead th {\n",
+       "        text-align: right;\n",
+       "    }\n",
+       "</style>\n",
+       "<table border=\"1\" class=\"dataframe\">\n",
+       "  <thead>\n",
+       "    <tr style=\"text-align: right;\">\n",
+       "      <th></th>\n",
+       "      <th>event_name</th>\n",
+       "      <th>user_id</th>\n",
+       "      <th>event_datetime</th>\n",
+       "      <th>exp_id</th>\n",
+       "      <th>event_date</th>\n",
+       "    </tr>\n",
+       "  </thead>\n",
+       "  <tbody>\n",
+       "    <tr>\n",
+       "      <th>0</th>\n",
+       "      <td>MainScreenAppear</td>\n",
+       "      <td>4575588528974610257</td>\n",
+       "      <td>2019-07-25 04:43:36</td>\n",
+       "      <td>246</td>\n",
+       "      <td>2019-07-25</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>1</th>\n",
+       "      <td>MainScreenAppear</td>\n",
+       "      <td>7416695313311560658</td>\n",
+       "      <td>2019-07-25 11:11:42</td>\n",
+       "      <td>246</td>\n",
+       "      <td>2019-07-25</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>2</th>\n",
+       "      <td>PaymentScreenSuccessful</td>\n",
+       "      <td>3518123091307005509</td>\n",
+       "      <td>2019-07-25 11:28:47</td>\n",
+       "      <td>248</td>\n",
+       "      <td>2019-07-25</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>3</th>\n",
+       "      <td>CartScreenAppear</td>\n",
+       "      <td>3518123091307005509</td>\n",
+       "      <td>2019-07-25 11:28:47</td>\n",
+       "      <td>248</td>\n",
+       "      <td>2019-07-25</td>\n",
+       "    </tr>\n",
+       "    <tr>\n",
+       "      <th>4</th>\n",
+       "      <td>PaymentScreenSuccessful</td>\n",
+       "      <td>6217807653094995999</td>\n",
+       "      <td>2019-07-25 11:48:42</td>\n",
+       "      <td>248</td>\n",
+       "      <td>2019-07-25</td>\n",
+       "    </tr>\n",
+       "  </tbody>\n",
+       "</table>\n",
+       "</div>"
+      ],
+      "text/plain": [
+       "                event_name              user_id      event_datetime  exp_id  \\\n",
+       "0         MainScreenAppear  4575588528974610257 2019-07-25 04:43:36     246   \n",
+       "1         MainScreenAppear  7416695313311560658 2019-07-25 11:11:42     246   \n",
+       "2  PaymentScreenSuccessful  3518123091307005509 2019-07-25 11:28:47     248   \n",
+       "3         CartScreenAppear  3518123091307005509 2019-07-25 11:28:47     248   \n",
+       "4  PaymentScreenSuccessful  6217807653094995999 2019-07-25 11:48:42     248   \n",
+       "\n",
+       "  event_date  \n",
+       "0 2019-07-25  \n",
+       "1 2019-07-25  \n",
+       "2 2019-07-25  \n",
+       "3 2019-07-25  \n",
+       "4 2019-07-25  "
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "<class 'pandas.core.frame.DataFrame'>\n",
+      "Int64Index: 243713 entries, 0 to 244125\n",
+      "Data columns (total 5 columns):\n",
+      " #   Column          Non-Null Count   Dtype         \n",
+      "---  ------          --------------   -----         \n",
+      " 0   event_name      243713 non-null  object        \n",
+      " 1   user_id         243713 non-null  int64         \n",
+      " 2   event_datetime  243713 non-null  datetime64[ns]\n",
+      " 3   exp_id          243713 non-null  int64         \n",
+      " 4   event_date      243713 non-null  datetime64[ns]\n",
+      "dtypes: datetime64[ns](2), int64(2), object(1)\n",
+      "memory usage: 11.2+ MB\n"
+     ]
+    },
+    {
+     "data": {
+      "text/plain": [
+       "None"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    }
+   ],
+   "source": [
+    "# Compropbación\n",
+    "display(events.head())\n",
+    "display(events.info())"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Oportunidad de mejora</b> <a class=\"tocSkip\"></a><br>\n",
+    "Tras las transformaciones de la celda [10], los tipos quedan correctos, pero puedes optimizar memoria y velocidad de agrupaciones convirtiendo <code>event_name</code> y <code>exp_id</code> a <code>category</code>. ¿Por qué? Las categorías almacenan etiquetas una sola vez y aceleran <code>groupby</code> en columnas repetitivas. Ganancia: cálculos más rápidos en EDA y pruebas. Acción: <code>events['event_name']=events['event_name'].astype('category'); events['exp_id']=events['exp_id'].astype('category')</code>.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Con los cambios realizados, nuestros datos están en condiciones ideales para llevar a cabo un análisis libre de inconsistencias. Después de implementar las modificaciones, contamos con tipos de datos correctos, no hay valores ausentes ni duplicados, y se han agregado las columnas correspondientes de fecha y hora."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Paso 3: Análisis Exploratorio sobre las Características Generales de los Datos\n",
+    "\n",
+    "Con los datos ya limpios y estructurados, comenzamos la fase de análisis exploratorio (EDA).\n",
+    "\n",
+    "El objetivo de este paso es comprender las características cruciales del conjunto de datos antes de construir el embudo de eventos y evaluar el experimento. En particular, analizaremos el volumen de datos (total de eventos y usuarios), la actividad promedio y la distribución temporal de los eventos. Este último aspecto nos permitirá verificar que estamos trabajando con un período en el que los datos son completos y fiables para el análisis posterior."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "#### Métricas básicas\n",
+    "Primero, calculamos las métricas clave que nos darán una visión general inicial de los datos: el número total de eventos, el número de usuarios únicos y el promedio de eventos por usuario."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Número de eventos en los registros: 243713\n",
+      "Número de usuarios en los registros: 7551\n",
+      "Promedio de eventos por usuario: 32.28\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Cálculo de la cantidad de eventos en los registros\n",
+    "events_count = events['event_name'].count()\n",
+    "# Cálculo de usuarios únicos en los registros\n",
+    "users_count = events['user_id'].nunique()\n",
+    "# Cálculo del promedio de eventos por usuario\n",
+    "events_by_user_avg = events_count.astype('int') / users_count\n",
+    "\n",
+    "print('Número de eventos en los registros:', events_count)\n",
+    "print('Número de usuarios en los registros:', users_count)\n",
+    "print('Promedio de eventos por usuario:', round(events_by_user_avg, 2))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Acierto o fortaleza</b> <a class=\"tocSkip\"></a><br>\n",
+    "Las métricas de la celda [11] (eventos totales, usuarios únicos y promedio por usuario) enmarcan el tamaño del problema y el nivel de actividad por usuario (32.28). Este contexto evita interpretar tasas de conversión sin entender primero el volumen y la densidad de interacción. Bien priorizado.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "#### Análisis temporal y filtrado de datos\n",
+    "\n",
+    "Ahora analizaremos el período de tiempo que abarca el conjunto de datos. Identificaremos las fechas mínima y máxima, y generaremos un histograma para visualizar la distribución de eventos. Este análisis nos permitirá detectar y excluir el período inicial con datos incompletos, asegurando así la calidad temporal del conjunto para el análisis posterior."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Las fechas del conjunto de datos abarcan desde 2019-07-25 00:00:00 hasta 2019-08-07 00:00:00\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Tiempo que cubren los datos\n",
+    "max_date = events['event_date'].max()\n",
+    "min_date = events['event_date']. min()\n",
+    "\n",
+    "print(f'Las fechas del conjunto de datos abarcan desde {min_date} hasta {max_date}')"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Oportunidad de mejora</b> <a class=\"tocSkip\"></a><br>\n",
+    "Tras identificar el rango temporal en la celda [12], una comprobación adicional útil es revisar la uniformidad de tráfico por grupo a lo largo de los días antes del corte, para descartar efectos de estacionalidad específicos por grupo. ¿Por qué? Si un grupo concentra más usuarios en días de menor actividad, sus tasas pueden verse penalizadas. Acción: <code>events.groupby(['event_date','exp_id']).size().unstack()</code> y visualiza con líneas; si hay desequilibrios marcados, considera estratificar o usar un modelo que ajuste por día.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "image/png": "iVBORw0KGgoAAAANSUhEUgAABdAAAAIkCAYAAAAebwkQAAAAOXRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjMuNCwgaHR0cHM6Ly9tYXRwbG90bGliLm9yZy8QVMy6AAAACXBIWXMAAA9hAAAPYQGoP6dpAABnvklEQVR4nO3debhVZdk/8O9hOkwecAJEEBGcUJTE1GPOokfE0tRSs8QJhyBT3hzoNXB4yzInSpR8HbDUHHNITEWcUnFCKUdUclZARQRRGdfvD3/s1xMb5BhwQD6f61qX7LXu/ax77b0fwO9ZPLuiKIoiAAAAAABALQ3quwEAAAAAAFgeCdABAAAAAKAMAToAAAAAAJQhQAcAAAAAgDIE6AAAAAAAUIYAHQAAAAAAyhCgAwAAAABAGQJ0AAAAAAAoQ4AOAABf0cyZM/OrX/0qd911V323AgAALAUCdAAAvtRpp52WioqKZXKunXbaKTvttFPp8f3335+KiorceOONy+T8X1RRUZHTTjttoccHDhyYq6++OltvvfUy6efQQw/Nuuuuu0zOxcqnPucaAMDySoAOALCSGTFiRCoqKkpb06ZN0759+9TU1OR3v/tdpk+fvkTO88477+S0007LuHHjlsh4y5vrr78+t9xyS/72t7+ldevW9d3OVzL/ByML2yZOnFjfLeaOO+5Y5A8xvs5ee+21hb4322yzTX23BwCwUmhU3w0AAFA/zjjjjHTu3DmzZ8/OxIkTc//99+f444/Peeedl9tuuy2bbbZZqfbUU0/NKaecUqfx33nnnZx++ulZd91106NHj8V+3t13312n8yxNn376aRo1WvCvzEVR5K233srf/va3rLPOOvXQ2ZJ18cUXp2XLlgvsXx5+MHDHHXdk2LBhK22IniQHHXRQ9txzz1r71lxzzXrqBgBg5SJABwBYSfXu3Ttbbrll6fGgQYNy7733Zq+99sp3vvOdvPDCC2nWrFmSpFGjRmWD5CXpk08+SfPmzdOkSZOlep66aNq0adn9FRUVGThw4DLuZunZf//9s8Yaa9R3GyulGTNmpEWLFous2WKLLfLDH/5wGXUEAMAXWcIFAICSXXbZJb/4xS/y+uuv56qrrirtL7cG+qhRo7LddtuldevWadmyZTbccMP8/Oc/T/L5Wsrf/OY3kySHHXZYadmJESNGJPl8nfNNN900Y8eOzQ477JDmzZuXnvvva6DPN3fu3Pz85z9Pu3bt0qJFi3znO9/Jm2++Watm3XXXzaGHHrrAc8uN+dlnn+W0007LBhtskKZNm2attdbKvvvumwkTJpRqyq2B/vTTT6d3796pqqpKy5Yts+uuu+bRRx+tVTN/mZyHH344AwcOzJprrpkWLVrku9/9bt57770F+ivnlltuyaabbpqmTZtm0003zc0331y2bt68ebnggguyySabpGnTpmnbtm2OPvrofPjhh4t1ni8zadKkNGrUKKeffvoCx8aPH5+KiopceOGFpX1Tp07N8ccfn44dO6aysjJdu3bNb37zm8ybN69UM39pknPOOSeXXHJJunTpksrKynzzm9/ME088Uao79NBDM2zYsCSptXzJfDNmzMh//dd/lc614YYb5pxzzklRFLX6XNRndVEqKioyYMCAXH311dlwww3TtGnT9OzZMw8++OACtXX5XDzwwAP58Y9/nDZt2qRDhw5f2seXefHFF7P//vtntdVWS9OmTbPlllvmtttuW6Bu6tSpOeGEE7LuuuumsrIyHTp0yCGHHJL333+/Vt28efPyy1/+Mh06dEjTpk2z66675pVXXqlV8/e//z3f+973ss4666SysjIdO3bMCSeckE8//fQ/vh4AgOWJO9ABAKjlRz/6UX7+85/n7rvvTr9+/crWPPfcc9lrr72y2Wab5YwzzkhlZWVeeeWVPPzww0mSjTfeOGeccUYGDx6co446Kttvv32SZNttty2N8cEHH6R379458MAD88Mf/jBt27ZdZF+//OUvU1FRkZNPPjmTJ0/OBRdckF69emXcuHGlO+UX19y5c7PXXntl9OjROfDAA/PTn/4006dPz6hRo/Lss8+mS5cuC73u7bffPlVVVTnppJPSuHHj/OEPf8hOO+2UBx54YIEvE/3JT36SVVddNUOGDMlrr72WCy64IAMGDMh11123yP7uvvvu7LfffunWrVvOOuusfPDBBznssMPKhq1HH310RowYkcMOOyzHHXdcXn311Vx44YV5+umn8/DDD6dx48Zf+npMmTJlgX2NGjVK69at07Zt2+y44465/vrrM2TIkFo11113XRo2bJjvfe97ST7/VwQ77rhj3n777Rx99NFZZ5118sgjj2TQoEF59913c8EFF9R6/jXXXJPp06fn6KOPTkVFRc4+++zsu++++de//pXGjRvn6KOPzjvvvJNRo0blT3/6U63nFkWR73znO7nvvvtyxBFHpEePHrnrrrty4okn5u23387555+f5Ms/q1/mgQceyHXXXZfjjjsulZWVueiii7LHHnvk8ccfz6abblo6R10+Fz/+8Y+z5pprZvDgwZkxY8aX9vDJJ58sEHK3atUqjRs3znPPPZdvfetbWXvttXPKKaekRYsWuf7667PPPvvkpptuyne/+90kyccff5ztt98+L7zwQg4//PBsscUWef/993PbbbflrbfeqvUvEH7961+nQYMG+dnPfpaPPvooZ599dg4++OA89thjpZobbrghn3zySY499tisvvrqefzxx/P73/8+b731Vm644YbFem0BAFYIBQAAK5UrrriiSFI88cQTC61p1apV8Y1vfKP0eMiQIcUX/+p4/vnnF0mK9957b6FjPPHEE0WS4oorrljg2I477lgkKYYPH1722I477lh6fN999xVJirXXXruYNm1aaf/1119fJCmGDh1a2tepU6eib9++Xzrm5ZdfXiQpzjvvvAVq582bV/p1kmLIkCGlx/vss0/RpEmTYsKECaV977zzTrHKKqsUO+ywQ2nf/Ne4V69etcY74YQTioYNGxZTp05d4Lxf1KNHj2KttdaqVXf33XcXSYpOnTqV9v39738vkhRXX311reffeeedZff/u/nva7ltww03LNX94Q9/KJIUzzzzTK3nd+vWrdhll11Kj88888yiRYsWxUsvvVSr7pRTTikaNmxYvPHGG0VRFMWrr75aJClWX331YsqUKaW6W2+9tUhS/PWvfy3t69+/f1Huf1tuueWWIknxP//zP7X277///kVFRUXxyiuvFEWxeJ/VhZn/Wjz55JOlfa+//nrRtGnT4rvf/W5pX10/F9ttt10xZ86cLz3//Nep3HbfffcVRVEUu+66a9G9e/fis88+Kz1v3rx5xbbbblusv/76pX2DBw8ukhR/+ctfFjjP/M/o/Lm28cYbFzNnziwdHzp06ALv/yeffLLAOGeddVZRUVFRvP766196bQAAKwpLuAAAsICWLVtm+vTpCz0+/8slb7311lpLc9RFZWVlDjvssMWuP+SQQ7LKKquUHu+///5Za621cscdd9T53DfddFPWWGON/OQnP1ng2L8vVTPf3Llzc/fdd2efffbJeuutV9q/1lpr5Qc/+EEeeuihTJs2rdZzjjrqqFrjbb/99pk7d25ef/31hfb27rvvZty4cenbt29atWpV2r/bbrulW7dutWpvuOGGtGrVKrvttlvef//90tazZ8+0bNky991336JfiP/vpptuyqhRo2ptV1xxRen4vvvum0aNGtW6c/7ZZ5/N888/nwMOOKBWP9tvv31WXXXVWv306tUrc+fOXWDpkwMOOCCrrrpqrdcnSf71r399ac933HFHGjZsmOOOO67W/v/6r/9KURT529/+luQ//6xWV1enZ8+epcfrrLNO9t5779x1112ZO3fuV/pc9OvXLw0bNlzsHo466qgF3p/NN988U6ZMyb333pvvf//7mT59eun1/uCDD1JTU5OXX345b7/9dpLP3+PNN9+8dEf6F/37Z/6www6r9V0E5d6XL/6rjxkzZuT999/Ptttum6Io8vTTTy/2tQEALO8s4QIAwAI+/vjjtGnTZqHHDzjggFx66aU58sgjc8opp2TXXXfNvvvum/333z8NGizePRprr712nb4wdP3116/1uKKiIl27ds1rr7222GPMN2HChGy44YZ1+mLU9957L5988kk23HDDBY5tvPHGmTdvXt58881ssskmpf3rrLNOrbr5YfGi1iefH67/+/UmyYYbbpinnnqq9Pjll1/ORx99tND3avLkyYu4ov+zww47LPJLRNdYY43suuuuuf7663PmmWcm+Xz5lkaNGmXfffet1c8///nPrLnmmovVz1d5feZ7/fXX0759+1o/VEk+fy/mH0/+889qufdhgw02yCeffFJaz76un4vOnTt/6Xn/vYdevXotsP/xxx9PURT5xS9+kV/84hdlnzt58uSsvfbamTBhQvbbb7/FOt/ivC9vvPFGBg8enNtuu22B9+ujjz5arPMAAKwIBOgAANTy1ltv5aOPPkrXrl0XWtOsWbM8+OCDue+++zJy5Mjceeedue6667LLLrvk7rvvXqy7a+u6bvniWNTd43W543dJWdg5i3/7ksuvat68eWnTpk2uvvrqsscXFmR/FQceeGAOO+ywjBs3Lj169Mj111+fXXfdtVbwPm/evOy222456aSTyo6xwQYb1Hq8tF+fZMl8Vpe0JfXZn39H/c9+9rPU1NSUrVnUPF6YL3tf5s6dm9122y1TpkzJySefnI022igtWrTI22+/nUMPPfQr/6sUAIDlkQAdAIBa5n9Z48ICufkaNGiQXXfdNbvuumvOO++8/OpXv8p///d/57777kuvXr0WGmZ/VS+//HKtx0VR5JVXXslmm21W2rfqqqtm6tSpCzz39ddfr7W8RpcuXfLYY49l9uzZi/Ulm8nnYXTz5s0zfvz4BY69+OKLadCgQTp27LiYV7NwnTp1SrLg9SZZ4NxdunTJPffck29961tL5QcSX7TPPvvk6KOPLi3j8tJLL2XQoEEL9PPxxx+XvVv6q1rY56hTp0655557Mn369Fp3ob/44oul4/N92Wd1Ucq9Dy+99FKaN29e+gHFsvhclDP/M924ceMvvY4uXbrk2WefXSLnfeaZZ/LSSy/lyiuvzCGHHFLaP2rUqCUyPgDA8sQa6AAAlNx7770588wz07lz5xx88MELrZsyZcoC+3r06JEkmTlzZpKkRYsWSVI20P4q/vjHP9Zal/3GG2/Mu+++m969e5f2denSJY8++mhmzZpV2nf77bfnzTffrDXWfvvtl/fffz8XXnjhAudZ2N3PDRs2zO67755bb7211rIxkyZNyjXXXJPtttsuVVVVX/XyStZaa6306NEjV155Za2lMEaNGpXnn3++Vu33v//9zJ07t7SsyhfNmTNnib32yedridfU1OT666/PtddemyZNmmSfffZZoJ8xY8bkrrvuWuD5U6dOzZw5c+p83oV9jvbcc8/MnTt3gffw/PPPT0VFRelzsTif1UUZM2ZMrWVz3nzzzdx6663Zfffd07Bhw2X2uSinTZs22WmnnfKHP/wh77777gLH5y8xk3z+mf/HP/6Rm2++eYG6ut7xP/8O9S8+ryiKDB06tE7jAACsCNyBDgCwkvrb3/6WF198MXPmzMmkSZNy7733ZtSoUenUqVNuu+22NG3adKHPPeOMM/Lggw+mT58+6dSpUyZPnpyLLrooHTp0yHbbbZfk8zC7devWGT58eFZZZZW0aNEiW2+9dZ3Xf55vtdVWy3bbbZfDDjsskyZNygUXXJCuXbumX79+pZojjzwyN954Y/bYY498//vfz4QJE3LVVVelS5cutcY65JBD8sc//jEDBw7M448/nu233z4zZszIPffckx//+MfZe++9y/bwP//zPxk1alS22267/PjHP06jRo3yhz/8ITNnzszZZ5/9la6rnLPOOit9+vTJdtttl8MPPzxTpkzJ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AAAAAJY79Rqgf/vb386ee+6Z9ddfPxtssEF++ctfpmXLlnn00UdLNc2bN0+7du1KW1VVVenY3Xffneeffz5XXXVVevTokd69e+fMM8/MsGHDMmvWrCTJ8OHD07lz55x77rnZeOONM2DAgOy///45//zzS+Ocd9556devXw477LB069Ytw4cPT/PmzXP55ZcvuxcDAAAAAIDlynKzBvrcuXNz7bXXZsaMGamuri7tv/rqq7PGGmtk0003zaBBg/LJJ5+Ujo0ZMybdu3dP27ZtS/tqamoybdq00l3sY8aMSa9evWqdq6amJmPGjEmSzJo1K2PHjq1V06BBg/Tq1atUAwAAAADAyqdRfTfwzDPPpLq6Op999llatmyZm2++Od26dUuS/OAHP0inTp3Svn37/POf/8zJJ5+c8ePH5y9/+UuSZOLEibXC8ySlxxMnTlxkzbRp0/Lpp5/mww8/zNy5c8vWvPjiiwvte+bMmZk5c2bp8bRp077iKwAAAAAAwPKo3gP0DTfcMOPGjctHH32UG2+8MX379s0DDzyQbt265aijjirVde/ePWuttVZ23XXXTJgwIV26dKnHrpOzzjorp59+er32AAAAAADA0lPvS7g0adIkXbt2Tc+ePXPWWWdl8803z9ChQ8vWbr311kmSV155JUnSrl27TJo0qVbN/Mft2rVbZE1VVVWaNWuWNdZYIw0bNixbM3+McgYNGpSPPvqotL355pt1uGoAAAAAAJZ39R6g/7t58+bVWhrli8aNG5ckWWuttZIk1dXVeeaZZzJ58uRSzahRo1JVVVVaBqa6ujqjR4+uNc6oUaNK66w3adIkPXv2rFUzb968jB49utZa7P+usrIyVVVVtTYAAAAAAL4+6nUJl0GDBqV3795ZZ511Mn369FxzzTW5//77c9ddd2XChAm55pprsueee2b11VfPP//5z5xwwgnZYYcdstlmmyVJdt9993Tr1i0/+tGPcvbZZ2fixIk59dRT079//1RWViZJjjnmmFx44YU56aSTcvjhh+fee+/N9ddfn5EjR5b6GDhwYPr27Zstt9wyW221VS644ILMmDEjhx12WL28LgAAAAAA1L96DdAnT56cQw45JO+++25atWqVzTbbLHfddVd22223vPnmm7nnnntKYXbHjh2z33775dRTTy09v2HDhrn99ttz7LHHprq6Oi1atEjfvn1zxhlnlGo6d+6ckSNH5oQTTsjQoUPToUOHXHrppampqSnVHHDAAXnvvfcyePDgTJw4MT169Midd965wBeLAgAAAACw8qjXAP2yyy5b6LGOHTvmgQce+NIxOnXqlDvuuGORNTvttFOefvrpRdYMGDAgAwYM+NLzAQAAAACwclju1kAHAAAAAIDlgQAdAAAAAADKEKADAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMgToAAAAAABQhgAdAAAAAADKEKADAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlNGovhsAAACAlcG6p4ys1/NXNixy9lbJpqfdlZlzK+q1lyXltV/3qe8WAPiacwc6AAAAAACUIUAHAAAAAIAyLOECAAAArJDqe1kcAL7+3IEOAAAAAABlCNABAAAAAKAMAToAAAAAAJQhQAcAAAAAgDIE6AAAAAAAUIYAHQAAAAAAyhCgAwAAAABAGQJ0AAAAAAAoQ4AOAAAAAABlCNABAAAAAKAMAToAAAAAAJQhQAcAAAAAgDIE6AAAAAAAUIYAHQAAAAAAyhCgAwAAAABAGQJ0AAAAAAAoQ4AOAAAAAABlCNABAAAAAKAMAToAAAAAAJQhQAcAAAAAgDIE6AAAAAAAUIYAHQAAAAAAymhU3w0AAAAAAHyZdU8ZWd8tfK1UNixy9lb13cXyzx3oAAAAAABQhgAdAAAAAADKEKADAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMuo1QL/44ouz2WabpaqqKlVVVamurs7f/va30vHPPvss/fv3z+qrr56WLVtmv/32y6RJk2qN8cYbb6RPnz5p3rx52rRpkxNPPDFz5sypVXP//fdniy22SGVlZbp27ZoRI0Ys0MuwYcOy7rrrpmnTptl6663z+OOPL5VrBgAAAABgxVCvAXqHDh3y61//OmPHjs2TTz6ZXXbZJXvvvXeee+65JMkJJ5yQv/71r7nhhhvywAMP5J133sm+++5bev7cuXPTp0+fzJo1K4888kiuvPLKjBgxIoMHDy7VvPrqq+nTp0923nnnjBs3Lscff3yOPPLI3HXXXaWa6667LgMHDsyQIUPy1FNPZfPNN09NTU0mT5687F4MAAAAAACWK/UaoH/729/OnnvumfXXXz8bbLBBfvnLX6Zly5Z59NFH89FHH+Wyyy7Leeedl1122SU9e/bMFVdckUceeSSPPvpokuTuu+/O888/n6uuuio9evRI7969c+aZZ2bYsGGZNWtWkmT48OHp3Llzzj333Gy88cYZMGBA9t9//5x//vmlPs4777z069cvhx12WLp165bhw4enefPmufzyy+vldQEAAAAAoP4tN2ugz507N9dee21mzJiR6urqjB07NrNnz06vXr1KNRtttFHWWWedjBkzJkkyZsyYdO/ePW3bti3V1NTUZNq0aaW72MeMGVNrjPk188eYNWtWxo4dW6umQYMG6dWrV6mmnJkzZ2batGm1NgAAAAAAvj7qPUB/5pln0rJly1RWVuaYY47JzTffnG7dumXixIlp0qRJWrduXau+bdu2mThxYpJk4sSJtcLz+cfnH1tUzbRp0/Lpp5/m/fffz9y5c8vWzB+jnLPOOiutWrUqbR07dvxK1w8AAAAAwPKp3gP0DTfcMOPGjctjjz2WY489Nn379s3zzz9f3219qUGDBuWjjz4qbW+++WZ9twQAAAAAwBLUqL4baNKkSbp27Zok6dmzZ5544okMHTo0BxxwQGbNmpWpU6fWugt90qRJadeuXZKkXbt2efzxx2uNN2nSpNKx+f+dv++LNVVVVWnWrFkaNmyYhg0blq2ZP0Y5lZWVqays/GoXDQAAAADAcq/e70D/d/PmzcvMmTPTs2fPNG7cOKNHjy4dGz9+fN54441UV1cnSaqrq/PMM89k8uTJpZpRo0alqqoq3bp1K9V8cYz5NfPHaNKkSXr27FmrZt68eRk9enSpBgAAAACAlU+93oE+aNCg9O7dO+uss06mT5+ea665Jvfff3/uuuuutGrVKkcccUQGDhyY1VZbLVVVVfnJT36S6urqbLPNNkmS3XffPd26dcuPfvSjnH322Zk4cWJOPfXU9O/fv3R3+DHHHJMLL7wwJ510Ug4//PDce++9uf766zNy5MhSHwMHDkzfvn2z5ZZbZquttsoFF1yQGTNm5LDDDquX1wUAAAAAgPpXrwH65MmTc8ghh+Tdd99Nq1atstlmm+Wuu+7KbrvtliQ5//zz06BBg+y3336ZOXNmampqctFFF5We37Bhw9x+++059thjU11dnRYtWqRv374544wzSjWdO3fOyJEjc8IJJ2To0KHp0KFDLr300tTU1JRqDjjggLz33nsZPHhwJk6cmB49euTOO+9c4ItFAQAAAABYedRrgH7ZZZct8njTpk0zbNiwDBs2bKE1nTp1yh133LHIcXbaaac8/fTTi6wZMGBABgwYsMgaAAAAAABWHsvdGugAAAAAALA8EKADAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMgToAAAAAABQhgAdAAAAAADKEKADAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMgToAAAAAABQhgAdAAAAAADKEKADAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMgToAAAAAABQhgAdAAAAAADKEKADAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMgToAAAAAABQhgAdAAAAAADKEKADAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMgToAAAAAABQhgAdAAAAAADKEKADAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMgToAAAAAABQhgAdAAAAAADKEKADAAAAAEAZ9Rqgn3XWWfnmN7+ZVVZZJW3atMk+++yT8ePH16rZaaedUlFRUWs75phjatW88cYb6dOnT5o3b542bdrkxBNPzJw5c2rV3H///dliiy1SWVmZrl27ZsSIEQv0M2zYsKy77rpp2rRptt566zz++ONL/JoBAAAAAFgx1GuA/sADD6R///559NFHM2rUqMyePTu77757ZsyYUauuX79+effdd0vb2WefXTo2d+7c9OnTJ7NmzcojjzySK6+8MiNGjMjgwYNLNa+++mr69OmTnXfeOePGjcvxxx+fI488MnfddVep5rrrrsvAgQMzZMiQPPXUU9l8881TU1OTyZMnL/0XAgAAAACA5U6j+jz5nXfeWevxiBEj0qZNm4wdOzY77LBDaX/z5s3Trl27smPcfffdef7553PPPfekbdu26dGjR84888ycfPLJOe2009KkSZMMHz48nTt3zrnnnpsk2XjjjfPQQw/l/PPPT01NTZLkvPPOS79+/XLYYYclSYYPH56RI0fm8ssvzymnnLI0Lh8AAAAAgOXYcrUG+kcffZQkWW211Wrtv/rqq7PGGmtk0003zaBBg/LJJ5+Ujo0ZMybdu3dP27ZtS/tqamoybdq0PPfcc6WaXr161RqzpqYmY8aMSZLMmjUrY8eOrVXToEGD9OrVq1Tz72bOnJlp06bV2gAAAAAA+Pqo1zvQv2jevHk5/vjj861vfSubbrppaf8PfvCDdOrUKe3bt88///nPnHzyyRk/fnz+8pe/JEkmTpxYKzxPUno8ceLERdZMmzYtn376aT788MPMnTu3bM2LL75Ytt+zzjorp59++n920QAAAAAALLeWmwC9f//+efbZZ/PQQw/V2n/UUUeVft29e/estdZa2XXXXTNhwoR06dJlWbdZMmjQoAwcOLD0eNq0aenYsWO99QMAAAAAwJK1XAToAwYMyO23354HH3wwHTp0WGTt1ltvnSR55ZVX0qVLl7Rr1y6PP/54rZpJkyYlSWnd9Hbt2pX2fbGmqqoqzZo1S8OGDdOwYcOyNQtbe72ysjKVlZWLf5EAAAAAAKxQ6nUN9KIoMmDAgNx88825995707lz5y99zrhx45Ika621VpKkuro6zzzzTCZPnlyqGTVqVKqqqtKtW7dSzejRo2uNM2rUqFRXVydJmjRpkp49e9aqmTdvXkaPHl2qAQAAAABg5VKvd6D3798/11xzTW699dasssoqpTXLW7VqlWbNmmXChAm55pprsueee2b11VfPP//5z5xwwgnZYYcdstlmmyVJdt9993Tr1i0/+tGPcvbZZ2fixIk59dRT079//9Id4sccc0wuvPDCnHTSSTn88MNz77335vrrr8/IkSNLvQwcODB9+/bNlltuma222ioXXHBBZsyYkcMOO2zZvzAAAAAAANS7eg3QL7744iTJTjvtVGv/FVdckUMPPTRNmjTJPffcUwqzO3bsmP322y+nnnpqqbZhw4a5/fbbc+yxx6a6ujotWrRI3759c8YZZ5RqOnfunJEjR+aEE07I0KFD06FDh1x66aWpqakp1RxwwAF57733Mnjw4EycODE9evTInXfeucAXiwIAAAAAsHKo1wC9KIpFHu/YsWMeeOCBLx2nU6dOueOOOxZZs9NOO+Xpp59eZM2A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AFBvlmiAXldnnXVWvvnNb2aVVVZJmzZtss8++2T8+PG1aj777LP0798/q6++elq2bJn99tsvkyZNqlXzxhtvpE+fPmnevHnatGmTE088MXPmzKlVc//992eLLbZIZWVlunbtmhEjRizQz7Bhw7LuuuumadOm2XrrrfP4448v8WsGAAAAAGDFsNgBekVFRa07zP/98VfxwAMPpH///nn00UczatSozJ49O7vvvntmzJhRqjnhhBPy17/+NTfccEMeeOCBvPPOO9l3331Lx+fOnZs+ffpk1qxZeeSRR3LllVdmxIgRGTx4cKnm1VdfTZ8+fbLzzjtn3LhxOf7443PkkUfmrrvuKtVcd911GThwYIYMGZKnnnoqm2++eWpqanwxKgAAAADASqrR4hYWRZENNtigFJp//PHH+cY3vpEGDRqUjtfVnXfeWevxiBEj0qZNm4wdOzY77LBDPvroo1x22WW55pprsssuuyRJrrjiimy88cZ59NFHs8022+Tuu+/O888/n3vuuSdt27ZNjx49cuaZZ+bkk0/OaaedliZNmmT48OHp3Llzzj333CTJxhtvnIceeijnn39+ampqkiTnnXde+vXrl8MOOyxJMnz48IwcOTKXX355TjnllDpfGwAAAAAAK7bFDtCvuOKKpdlHkuSjjz5Kkqy22mpJkrFjx2b27Nnp1atXqWajjTbKOuuskzFjxmSbbbbJmDFj0r1797Rt27ZUU1NTk2OPPTbPPfdcvvGNb2TMmDG1xphfc/zxxydJZs2albFjx2bQoEGl4w0aNEivXr0yZsyYsr3OnDkzM2fOLD2eNm3af3bxAAAAAAAsVxY7QO/bt+/S7CPz5s3L8ccfn29961vZdNNNkyQTJ05MkyZN0rp161q1bdu2zcSJE0s1XwzP5x+ff2xRNdOmTcunn36aDz/8MHPnzi1b8+KLL5bt96yzzsrpp5/+1S4WAAAAAIDlXr1+iegX9e/fP88++2yuvfba+m5lsQwaNCgfffRRaXvzzTfruyUAAAAAAJagxb4DfWkaMGBAbr/99jz44IPp0KFDaX+7du0ya9asTJ06tdZd6JMmTUq7du1KNY8//nit8SZNmlQ6Nv+/8/d9saaqqirNmjVLw4YN07Bhw7I188f4d5WVlamsrPxqFwwAAAAAwHKvXu9AL4oiAwYMyM0335x77703nTt3rnW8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yd4AAAAAAKDe1HkJl3PPPTc1NTXp1q1bPvvss/zgBz/Iyy+/nDXWWCN//vOfl0aPAAAAAACwzNU5QO/QoUP+8Y9/5Nprr80///nPfPzxxzniiCNy8MEH1/pSUQAAAAAAWJHVOUBPkkaNGuWHP/zhku4FAAAAAACWG18pQH/nnXfy0EMPZfLkyZk3b16tY8cdd9wSaQwAAAAAAOpTnQP0ESNG5Oijj06TJk2y+uqrp6KionSsoqJCgA4AAAAAwNdCnQP0X/ziFxk8eHAGDRqUBg0aLI2eAAAAAACg3tU5Af/kk09y4IEHCs8BAAAAAPhaq3MKfsQRR+SGG25YGr0AAAAAAMByo85LuJx11lnZa6+9cuedd6Z79+5p3LhxrePnnXfeEmsOAAAAAADqy1cK0O+6665suOGGSbLAl4gCAAAAAMDXQZ2XcDn33HNz+eWX54UXXsj999+f++67r7Tde++9dRrrwQcfzLe//e20b98+FRUVueWWW2odP/TQQ1NRUVFr22OPPWrVTJkyJQcffHCqqqrSunXrHHHEEfn4449r1fzzn//M9ttvn6ZNm6Zjx445++yzF+jlhhtuyEYbbZSmTZume/fuueOOO+p0LQAAAAAAfL3UOUCvrKzMt771rSVy8hkzZmTzzTfPsGHDFlqzxx575N133y1tf/7zn2sdP/jgg/Pcc89l1KhRuf322/Pggw/mqKOOKh2fNm1adt9993Tq1Cljx47Nb3/725x22mm55JJLSjWPPPJIDjrooBxxxBF5+umns88++2SfffbJs88+u0SuEwAAAACAFU+dl3D56U9/mt///vf53e9+9x+fvHfv3undu/ciayorK9OuXbuyx1544YXceeedeeKJJ7LlllsmSX7/+99nzz33zDnnnJP27dvn6quvzqxZs3L55ZenSZMm2WSTTTJu3Licd955paB96NCh2WOPPXLiiScmSc4888yMGjUqF154YYYPH/4fXycAAAAAACueOt+B/vjjj+fKK6/Meuutl29/+9vZd999a21L2v333582bdpkww03zLHHHpsPPvigdGzMmDFp3bp1KTxPkl69eqVBgwZ57LHHSjU77LBDmjRpUqqpqanJ+PHj8+GHH5ZqevXqVeu8NTU1GTNmzEL7mjlzZqZNm1ZrAwAAAADg66POd6C3bt16qQTl5eyxxx7Zd99907lz50yYMCE///nP07t374wZMyYNGzbMxIkT06ZNm1rPadSoUVZbbbVMnDgxSTJx4sR07ty5Vk3btm1Lx1ZdddVMnDixtO+LNfPHKOess87K6aefviQuEwAAAACA5VCdA/QrrrhiafRR1oEHHlj6dffu3bPZZpulS5cuuf/++7Prrrsusz7KGTRoUAYOHFh6PG3atHTs2LEeOwIAAAAAYEmq8xIu9Wm99dbLGmuskVdeeSVJ0q5du0yePLlWzZw5czJlypTSuunt2rXLpEmTatXMf/xlNQtbez35fG32qqqqWhsAAAAAAF8fdQ7QO3funPXWW2+h29L01ltv5YMPPshaa62VJKmurs7UqVMzduzYUs29996befPmZeutty7VPPjgg5k9e3apZtSoUdlwww2z6qqrlmpGjx5d61yjRo1KdXX1Ur0eAAAAAACWX1+6hMuNN96YbbbZJh06dEiSHH/88bWOz549O08//XTuvPPOnHjiiXU6+ccff1y6mzxJXn311YwbNy6rrbZaVltttZx++unZb7/90q5du0yYMCEnnXRSunbtmpqamiTJxhtvnD322CP9+vXL8OHDM3v27AwYMCAHHnhg2rdvnyT5wQ9+kNNPPz1HHHFETj755Dz77LMZOnRozj///NJ5f/rTn2bHHXfMueeemz59+uTaa6/Nk08+mUsuuaRO1wMAAAAAwNfHlwbojRo1yvbbb59bbrklm2++eX7605+WrRs2bFiefPLJOp38ySefzM4771x6PH9N8b59++biiy/OP//5z1x55ZWZOnVq2rdvn9133z1nnnlmKisrS8+5+uqrM2DAgOy6665p0KBB9ttvv/zud78rHW/VqlXuvvvu9O/fPz179swaa6yRwYMH56ijjirVbLvttrnmmmty6qmn5uc//3nWX3/93HLLLdl0003rdD0AAAAAAHx9fGmAvs8++6R9+/bp27dvxo0bt9C63r17Z9CgQXX6ktGddtopRVEs9Phdd931pWOsttpqueaaaxZZs9lmm+Xvf//7Imu+973v5Xvf+96Xng8AAAAAgJXDYq2BvtVWW+XBBx9cZM2NN96Y1VZbbYk0BQAAAAAA9e1L70Cfr6qqKknyjW98IxUVFaX9RVFk4sSJee+993LRRRct+Q4BAAAAAKAeLHaAPt8+++xT63GDBg2y5pprZqeddspGG220pPoCAAAAAIB6VecAfciQIUujDwAAAAAAWK4s1hroAAAAAACwslnsO9AbNGhQa+3zcioqKjJnzpz/uCkAAAAAAKhvix2g33zzzQs9NmbMmPzud7/LvHnzlkhTAAAAAABQ3xY7QN97770X2Dd+/Piccsop+etf/5qDDz44Z5xxxhJtDgAAAAAA6stXWgP9nXfeSb9+/dK9e/fMmTMn48aNy5VXXplOnTot6f4AAAAAAKBe1ClA/+ijj3LyySena9euee655zJ69Oj89a9/zaabbrq0+gMAAAAAgHqx2Eu4nH322fnNb36Tdu3a5c9//nPZJV0AAAAAAODrYrED9FNOOSXNmjVL165dc+WVV+bKK68sW/eXv/xliTUHAAAAAAD1ZbED9EMOOSQVFRVLsxcAAAAAAFhuLHaAPmLEiKXYBgAAAAAALF/q9CWiAAAAAACwshCgAwAAAABAGQJ0AAAAAAAoQ4AOAAAAAABlCNABAAAAAKAMAToAAAAAAJQhQAcAAAAAgDIE6AAAAAAAUIYAHQAAAAAAyhCgAwAAAABAGQJ0AAAAAAAoQ4AOAAAAAABlCNABAAAAAKAMAToAAAAAAJQhQAcAAAAAgDIE6AAAAAAAUIYAHQAAAAAAyhCgAwAAAABAGQJ0AAAAAAAoQ4AOAAAAAABlCNABAAAAAKAMAToAAAAAAJQhQAcAAAAAgDIE6AAAAAAAUIYAHQAAAAAAyhCgAwAAAABAGQJ0AAAAAAAoQ4AOAAAAAABlCNABAAAAAKAMAToAAAAAAJQhQAcAAAAAgDIE6AAAAAAAUIYAHQAAAAAAyhCgAwAAAABAGQJ0AAAAAAAoQ4AOAAAAAABl1GuA/uCDD+bb3/522rdvn4qKitxyyy21jhdFkcGDB2ettdZKs2bN0qtXr7z88su1aqZMmZKDDz44VVVVad26dY444oh8/PHHtWr++c9/Zvvtt0/Tpk3TsWPHnH322Qv0csMNN2SjjTZK06ZN071799xxxx1L/HoBAAAAAFhx1GuAPmPGjGy++eYZNmxY2eNnn312fve732X48OF57LHH0qJFi9TU1OSzzz4r1Rx88MF57rnnMmrUqNx+++158MEHc9RRR5WOT5s2Lbvvvns6deqUsWPH5re//W1OO+20XHLJJaWaRx55JAcddFCOOOKIPP3009lnn32yzz775Nlnn116Fw8AAAAAwHKtUX2evHfv3undu3fZY0VR5IILLsipp56avffeO0nyxz/+MW3bts0tt9ySAw88MC+88ELuvPPOPPHEE9lyyy2TJL///e+z55575pxzzkn79u1z9dVXZ9asWbn88svTpEmTbLLJJhk3blzOO++8UtA+dOjQ7LHHHjnxxBOTJGeeeWZGjRqVCy+8MMOHD18GrwQAAAAAAMub5XYN9FdffTUTJ05Mr169SvtatWqVrbfeOmPGjEmSjBkzJq1bty6F50nSq1evNGjQII899lipZocddkiTJk1KNTU1NRk/fnw+/PDDUs0XzzO/Zv55ypk5c2amTZtWawMAAAAA4OtjuQ3QJ06cmCRp27Ztrf1t27YtHZs4cWLatGlT63ijRo2y2mqr1aopN8YXz7GwmvnHyznrrLPSqlWr0taxY8e6XiIAAAAAAMux5TZAX94NGjQoH330UWl7880367slAAAAAACWoOU2QG/Xrl2SZNKkSbX2T5o0qXSsXbt2mTx5cq3jc+bMyZQpU2rVlBvji+dYWM384+VUVlamqqqq1gYAAAAAwNfHchugd+7cOe3atcvo0aNL+6ZNm5bHHnss1dXVSZLq6upMnTo1Y8eOLdXce++9mTdvXrbeeutSzYMPPpjZs2eXakaNGpUNN9wwq666aqnmi+eZXzP/PAAAAAAArHzqNUD/+OOPM27cuIwbNy7J518cOm7cuLzxxhupqKjI8ccfn//5n//JbbfdlmeeeSaHHHJI2rdvn3322SdJsvHGG2ePPfZIv3798vjjj+fhhx/OgAEDcuCBB6Z9+/ZJkh/84Adp0qRJjjjiiDz33HO57rrrMnTo0AwcOLDUx09/+tPceeedOffcc/Piiy/mtNNOy5NPPpkBAwYs65cEAAAAAIDlRKP6PPmTTz6ZnXfeufR4fqjdt2/fjBgxIieddFJmzJiRo446KlOnTs12222XO++8M02bNi095+qrr86AAQOy6667pkGDBtlvv/3yu9/9rnS8VatWufvuu9O/f//07Nkza6yxRgYPHpyjjjqqVLPtttvmmmuuyamnnpqf//znWX/99XPLLbdk0003XQavAgAAAAAAy6N6DdB32mmnFEWx0OMVFRU544wzcsYZZyy0ZrXVVss111yzyPNsttlm+fvf/77Imu9973v53ve+t+iGAQAAAABYaSy3a6ADAAAAAEB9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06C+GwAAAAAAgOWRAB0AAAAAAMoQoAMAAAAAQBkCdAAAAAAAKEOAvoI566yz8s1vfjOrrLJK2rRpk3322Sfjx4+vVfPZZ5+lf//+WX311dOyZcvst99+mTRpUq2a4447Lj179kxlZWV69OhR9lzXX399evTokebNm6dTp0757W9/u1g93nDDDdloo43StGnTdO/ePXfccUet4xUVFWW3RY3/j3/8IwcddFA6duyYZs2aZeONN87QoUNr1dx///1lx504ceJi9c2KxVxY+Fw49NBDy467ySabLFbfrFjMhYXPhSQZNmxYNt544zRr1iwbbrhh/vjHPy5Wz6x4Vta58MEHH2SPPfZI+/btU1lZmY4dO2bAgAGZNm1aqebdd9/ND37wg2ywwQZp0KBBjj/++MXqt66+Du/Bxx9/nAEDBqRDhw5p1qxZunXrluHDh3/puFOmTMnBBx+cqqqqtG7dOkcccUQ+/vjjWtd96KGHpnv37mnUqFH22WefxeqXFZO5sPC5MH78+Oy8885p27ZtmjZtmvXWWy+nnnpqZs+evVh9s+IxHxY+H1577bWyf+4/+uiji9U3KxZzYeFz4bTTTis7F1q0aLFYfS8TBSuUmpqa4oorriieffbZYty4ccWee+5ZrLPOOsXHH39cqjnmmGOKjh07FqNHjy6efPLJYptttim23XbbWuP85Cc/KS688MLiRz/6UbH55psvcJ477rijaNSoUXHxxRcXEyZMKG6//fZirbXWKn7/+98vsr+HH364aNiwYXH22WcXzz//fHHqqacWjRs3Lp555plSzbvvvltru/zyy4uKiopiwoQJCx33sssuK4477rji/vvvLyZMmFD86U9/Kpo1a1arn/vuu69IUowfP77W+HPnzv2yl5UVkLmw8LkwderUWuO++eabxWqrrVYMGTLkS15VVkTmwsLnwkUXXVSsssoqxbXXXltMmDCh+POf/1y0bNmyuO22277sZWUFtLLOhSlTphQXXXRR8cQTTxSvvfZacc899xQbbrhhcdBBB5VqXn311eK4444rrrzyyqJHjx7FT3/60y95Nb+ar8N70K9fv6JLly7FfffdV7z66qvFH/7wh6Jhw4bFrbfeusix99hjj2LzzTcvHn300eLvf/970bVr11rvwccff1wcc8wxxSWXXFLU1NQUe++99yLHY8VmLix8LkyYMKG4/PLLi3HjxhWvvfZaceuttxZt2rQpBg0atMhxWXGZDwufD6+++mqRpLjnnntq/fk/a9asRY7LislcWPhcmD59+gJ/D+7WrVvRt2/fRY67LAnQV3CTJ08ukhQPPPBAURSfB2eNGzcubrjhhlLNCy+8UCQpxowZs8DzhwwZUnbCHXTQQcX+++9fa9/vfve7okOHDsW8efMW2s/3v//9ok+fPrX2bb311sXRRx+90OfsvffexS677LLQ4wvz4x//uNh5551Lj+cH6B9++GGdx2LFZy7svNDjN998c1FRUVG89tprdR6bFY+58H9zobq6uvjZz35Wq2bgwIHFt771rTqPzYpnZZ4LQ4cOLTp06FD22I477rjUAvR/tyK+B5tssklxxhln1KrZYostiv/+7/9e6LjPP/98kaR44oknSvv+9re/FRUVFcXbb7+9QH3fvn0F6CsZc6H8XJjvhBNOKLbbbruFHufrxXz4v/kwP0B/+umnFzoOX1/mwsL/bBg3blyRpHjwwQcXOu6yZgmXFdxHH32UJFlttdWSJGPHjs3s2bPTq1evUs1GG22UddZZJ2PGjFnscWfOnJmmTZvW2tesWbO89dZbef311xf6vDFjxtQ6d5LU1NQs9NyTJk3KyJEjc8QRRyx2b/N99NFHpev+oh49emSttdbKbrvtlocffrjO47JiMhcWnAvzXXbZZenVq1c6depU57FZ8ZgL/zcXFtbz448/7p+KrwRW1rnwzjvv5C9/+Ut23HHHOj1vaVgR34Ntt902t912W95+++0URZH77rsvL730UnbfffdFjtu6detsueWWpX29evVKgwYN8thjjy32dfH1ZS4sfC688sorufPOO5eL37NYNsyHBefDd77znbRp0ybbbbddbrvttsW6XlZ85sLC/2y49NJLs8EGG2T77bdf5LUuSwL0Fdi8efNy/PHH51vf+lY23XTTJMnEiRPTpEmTtG7dulZt27Zt67QWeE1NTf7yl79k9OjRmTdvXl566aWce+65ST5fR3NhJk6cmLZt2y72ua+88sqsssoq2XfffRe7tyR55JFHct111+Woo44q7VtrrbUyfPjw3HTTTbnpppvSsWPH7LTTTnnqqafqNDYrHnOh9lz4onfeeSd/+9vfcuSRR9ZpXFZM5kLtuVBTU5NLL700Y8eOTVEUefLJJ3PppZdm9uzZef/99+s0PiuWlXEuHHTQQWnevHnWXnvtVFVV5dJLL13MK1o6VtT34Pe//326deuWDh06pEmTJtljjz0ybNiw7LDDDosct02bNrX2NWrUKKuttprv4sFcWMhc2HbbbdO0adOsv/762X777XPGGWcs9nWz4jIfas+Hli1b5txzz80NN9yQkSNHZrvttss+++wjRF8JmAsL/3vSZ599lquvvvor3VC1NAnQV2D9+/fPs88+m2uvvXaJj92vX78MGDAge+21V5o0aZJtttkmBx54YJKkQYMGeeONN9KyZcvS9qtf/eornefyyy/PwQcfXOunY7179y6NW+5LD5999tnsvffeGTJkSK2fcm244YY5+uij07Nnz2y77ba5/PLLs+222+b888//Sr2x4jAXhiz0J75XXnllWrdu7cvKVhLmQu258Itf/CK9e/fONttsk8aNG2fvvfdO3759Sz3z9bUyzoXzzz8/Tz31VG699dZMmDAhAwcO/OoXuQSsqO/B73//+zz66KO57bbbMnbs2Jx77rnp379/7rnnniTJMcccU2ts+DLmQnnXXXddnnrqqVxzzTUZOXJkzjnnnDqPwYrHfKhtjTXWyMCBA7P11lvnm9/8Zn7961/nhz/84WJ/4SMrLnNh4W6++eZMnz699P9ty4tG9d0AX82AAQNy++2358EHH0yHDh1K+9u1a5dZs2Zl6tSptX5qNWnSpLRr126xx6+oqMhvfvOb/OpXv8rEiROz5pprZvTo0UmS9dZbL6uuumrGjRtXqp//T07atWu3wDcEL+zcf//73zN+/Phcd911tfZfeuml+fTTT5MkjRs3rnXs+eefz6677pqjjjoqp5566pdex1ZbbZWHHnroyy+YFZa5sPC5UBRFLr/88vzoRz9KkyZNFvuaWTGZCwvOhWbNmuXyyy/PH/7wh0yaNClrrbVWLrnkkqyyyipZc801F/vaWbGsrHOhXbt2adeuXTbaaKOsttpq2X777fOLX/wia6211mJf25Kyor4Hn376aX7+85/n5ptvTp8+fZIkm222WcaNG5dzzjknvXr1yhlnnJGf/exntcZo165dJk+eXGvfnDlzMmXKlDpdF18/5sLC50LHjh2TJN26dcvcuXNz1FFH5b/+67/SsGHDxb5+Vizmw+L92bD11ltn1KhRi33drHjMhUXPhUsvvTR77bXXAnfD1ze3X61giqLIgAEDcvPNN+fee+9N586dax3v2bNnGjduXJocSTJ+/Pi88cYbqa6urvP5GjZsmLXXXjtNmjTJn//851RXV2fNNddMo0aN0rVr19I2f8JVV1fXOneSjBo1quy5L7vssvTs2TObb755rf1rr712adwvrtn83HPPZeedd07fvn3zy1/+crH6HzduXL38jyNLn7nw5XPhgQceyCuvvLLc/dMnlixz4cvnQuPGjdOhQ4c0bNgw1157bfbaay93oH8Nrcxz4d/NmzcvyedrYC5LK/p7MHv27MyePXuB3x8aNmxYek3btGlTa+z5406dOjVjx44tPefee+/NvHnzsvXWW9f5uljxmQt1mwvz5s3L7NmzS2Pz9WI+1G0+yDC+vsyFL58Lr776au67777lM8Ooj28u5as79thji1atWhX3339/8e6775a2Tz75pFRzzDHHFOuss05x7733Fk8++WRRXV1dVFdX1xrn5ZdfLp5++uni6KOPLjbYYIPi6aefLp5++uli5syZRVEUxXvvvVdcfPHFxQsvvFA8/fTTxXHHHVc0bdq0eOyxxxbZ38MPP1w0atSoOOecc4oXXnihGDJkSNG4cePimWeeqVX30UcfFc2bNy8uvvjixbruZ555plhzzTWLH/7wh7Wue/LkyaWa888/v7jllluKl19+uXjmmWeKn/70p0WDBg2Ke+65Z7HOwYrFXFj4XJjvhz/8YbH11lsv1risuMyFhc+F8ePHF3/605+Kl156qXjssceKAw44oFhttdWKV199dbHOwYplZZ0LI0eOLC6//PLimWeeKV599dXi9ttvLzbeeOPiW9/6Vq26+dfRs2fP4gc/+EHx9NNPF88999xinWNxfR3egx133LHYZJNNivvuu6/417/+VVxxxRVF06ZNi4suumiRY++xxx7FN77xjeKxxx4rHnrooWL99dcvDjrooFo1zz33XPH0008X3/72t4uddtqpdF18/ZgLC58LV111VXHdddcVzz//fDFhwoTiuuuuK9q3b18cfPDBi/36smIxHxY+H0aMGFFcc801xQsvvFC88MILxS9/+cuiQYMGxeWXX77Yry8rDnNh0X9PKoqiOPXUU4v27dsXc+bM+dLXc1kToK9gkpTdrrjiilLNp59+Wvz4xz8uVl111aJ58+bFd7/73eLdd9+tNc6OO+5Ydpz5ocJ7771XbLPNNkWLFi2K5s2bF7vuumvx6KOPLlaP119/fbHBBhsUTZo0KTbZZJNi5MiRC9T84Q9/KJo1a1ZMnTp1scYcMmRI2X47depUqvnNb35TdOnSpWjatGmx2mqrFTvttFNx7733Ltb4rHjMhYXPhaIoiqlTpxbNmjUrLrnkksUalxWXubDwufD8888XPXr0KJo1a1ZUVVUVe++9d/Hiiy8u1viseFbWuXDvvfcW1dXVRatWrYqmTZsW66+/fnHyyScXH3744Ze+Pv/+Z8d/6uvwHrz77rvFoYceWrRv375o2rRpseGGGxbnnntuMW/evEWO+8EHHxQHHXRQ0bJly6Kqqqo47LDDiunTp9eq6dSpU9nr4uvHXFj4XLj22muLLbbYomjZsmXRokWLolu3bsWvfvWr4tNPP12svlnxmA8Lnw8jRowoNt5446J58+ZFVVVVsdVWWxU33HDDYvXMisdcWPTfk+bOnVt06NCh+PnPf75YvS5rFUVRFAvclg4AAAAAACs5C4ACAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMgToAAAAAABQhgAdAABYbCNGjEjr1q3ruw0AAFgmBOgAAPA1dOihh6aiomKB7ZVXXqnv1gAAYIXRqL4bAAAAlo499tgjV1xxRa19a665Zj11AwAAKx53oAMAwNdUZWVl2rVrV2tr2LBhbr311myxxRZp2rRp1ltvvZx++umZM2dO6XlTp07N0UcfnbZt26Zp06bZdNNNc/vtt9ca+6677srGG2+cli1bZo899si7775bOvbEE09kt912yxprrJFWrVplxx13zFNPPbXMrhsAAJYUAToAAKxE/v73v+eQQw7JT3/60zz//PP5wx/+kBEjRuSXv/xlkmTevHnp3bt3Hn744Vx11VV5/vnn8+tf/zoNGzYsjfHJJ5/knHPOyZ/+9Kc8+OCDeeONN/Kzn/2sdHz69Onp27dvHnrooTz66KNZf/31s+eee2b69OnL/HoBAOA/UVEURVHfTQAAAEvWoYcemquuuipNmzYt7evdu3c+/PDD7Lrrrhk0aFBp/1VXXZWTTjop77zzTu6+++707t07L7zwQjbYYIMFxh0xYkQOO+ywvPLKK+nSpUuS5KKLLsoZZ5yRiRMnlu1l3rx5ad26da655prstddeS/hKAQBg6bEGOgAAfE3tvPPOufjii0uPW7Rokc022ywPP/xw6Y7zJJk7d24+++yzfPLJJxk3blw6dOhQNjyfr3nz5qXwPEnWWmutTJ48ufR40qRJOfXUU3P//fdn8uTJmTt3bj755JO88cYbS/gKAQBg6RKgAwDA11SLFi3StWvXWvs+/vjjnH766dl3330XqG/atGmaNWv2peM2bty41uOKiop88R+29u3bNx988EGGDh2aTp06pbKyMtXV1Zk1a9ZXvBIAAKgfAnQAAFiJbLHFFhk/fvwCwfp8m222Wd5666289NJLi7wLfVEefvjhXHTRRdlzzz2TJG+++Wbef//9r9wzAADUFwE6AACsRAYPHpy99tor66yzTvbff/80aNAg//jHP/Lss8/mf/7nf7Ljjjtmhx12yH777ZfzzjsvXbt2zYsvvpiKiorssccei3WO9ddfP3/605+y5ZZbZtq0aTnxxBMX6852AABY3jSo7wYAAIBlp6amJrfffnvuvvvufPOb38w222yT888/P506dSrV3HTTTfnmN7+Zgw46KN26dctJJ52UuXPnLvY5Lrvssnz44YfZYost8qMf/SjHHXdc2rRpszQuBwAAlqqK4ouLFQIAAAAAAEncgQ4AAAAAAGUJ0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMgToAAAAAABQhgAdAAAAAADKEKADAAAAAEAZAnQAAAAAAChDgA4AAAAAAGUI0AEAAAAAoAwBOgAAAAAAlCFABwAAAACAMv4fd6FvOnwiYIIAAAAASUVORK5CYII=",
+      "text/plain": [
+       "<Figure size 1800x600 with 1 Axes>"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    }
+   ],
+   "source": [
+    "# Histograma de la distribución de eventos por fecha\n",
+    "# Se hace por día y no por hora para mantener la legibilidad del gráfico\n",
+    "plt.figure(figsize=(18, 6))\n",
+    "events['event_date'].hist(bins=15)\n",
+    "\n",
+    "plt.title('Distribución de Eventos por Fecha')\n",
+    "plt.xlabel('Fecha')\n",
+    "plt.ylabel('Número de Eventos')\n",
+    "plt.grid(axis='y', alpha=0.5)\n",
+    "plt.show()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Oportunidad de mejora</b> <a class=\"tocSkip\"></a><br>\n",
+    "El histograma de la celda [13] ayuda a ver cobertura temporal, pero una agregación explícita por día puede dar más claridad. ¿Por qué? <code>hist</code> elige bins automáticos y puede suavizar conteos diarios; en series temporales es mejor barras por fecha. Acción: agrupa con <code>events.groupby('event_date').size().plot(kind='bar')</code> y marca la fecha de corte (2019-08-01) con una línea vertical para señalar el filtro que aplicarás.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Los datos están incompletos antes del 1 de agosto de 2019. Basados en esa observación, definimos una fecha de corte y filtramos el dataset. También calcularemos cuántos datos y usuarios perdimos en el proceso."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 14,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Guardamos los conteos originales para el siguiente paso\n",
+    "eventos_originales = len(events)\n",
+    "usuarios_originales = events['user_id'].nunique()\n",
+    "\n",
+    "# Aplicamos el filtro para crear un nuevo DataFrame con los datos completos\n",
+    "events_filtered = events[events['event_date'] >= '2019-08-01'].copy()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Se descartó el 1.16% de los eventos. Tenemos 240887 eventos.\n",
+      "Se descartó el 0.23% de los usuarios únicos. tenemos 7534 usuarios únicos\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Contamos los eventos y usuarios en el nuevo DataFrame\n",
+    "eventos_filtrados = len(events_filtered)\n",
+    "usuarios_filtrados = events_filtered['user_id'].nunique()\n",
+    "# Calculamos la pérdida\n",
+    "eventos_perdidos_pct = (eventos_originales - eventos_filtrados) / eventos_originales * 100\n",
+    "usuarios_perdidos_pct = (usuarios_originales - usuarios_filtrados) / usuarios_originales * 100\n",
+    "\n",
+    "print(f\"Se descartó el {eventos_perdidos_pct:.2f}% de los eventos. Tenemos {eventos_filtrados} eventos.\")\n",
+    "print(f\"Se descartó el {usuarios_perdidos_pct:.2f}% de los usuarios únicos. tenemos {usuarios_filtrados} usuarios únicos\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Acierto o fortaleza</b> <a class=\"tocSkip\"></a><br>\n",
+    "En las celdas [14]-[16], defines un corte temporal y cuantificas la pérdida: 1.16% de eventos y 0.23% de usuarios. Excelente: filtrar datos incompletos minimizando sesgo temporal es clave, y cuantificar el costo del filtro respalda la decisión con números. Muy bien justificado.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 16,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "El período de datos que se usará para el análisis es del 2019-08-01 00:00:00 al 2019-08-07 00:00:00.\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Encontrar las nuevas fechas mínima y máxima\n",
+    "new_min_date = events_filtered['event_date'].min()\n",
+    "new_max_date = events_filtered['event_date'].max()\n",
+    "\n",
+    "print(f\"El período de datos que se usará para el análisis es del {new_min_date} al {new_max_date}.\")"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 17,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Usuarios únicos por grupo en el conjunto de datos filtrado:\n",
+      "exp_id\n",
+      "246    2484\n",
+      "247    2513\n",
+      "248    2537\n",
+      "Name: user_id, dtype: int64\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Contar usuarios únicos por grupo experimental en los datos filtrados\n",
+    "users_per_group = events_filtered.groupby('exp_id')['user_id'].nunique()\n",
+    "\n",
+    "print(\"Usuarios únicos por grupo en el conjunto de datos filtrado:\")\n",
+    "print(users_per_group)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Acierto o fortaleza</b> <a class=\"tocSkip\"></a><br>\n",
+    "La celda [17] muestra grupos balanceados (246: 2484, 247: 2513, 248: 2537). Este equilibrio es una condición necesaria para A/A/B, reduce varianza y facilita estimar efectos. Buen control de integridad del experimento antes de probar hipótesis.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Observaciones generales**\n",
+    "* Después de delimitar los datos, encontramos que ahora cubren el período comprendido entre el 01/08/2019 y el 07/08/2019, lo que garantiza consistencia temporal.\n",
+    "* Se perdió el 1.16 % de los eventos y el 0.23 % de los usuarios únicos. La pérdida es mínima: ahora contamos con **240,887 eventos** y **7,534 usuarios únicos**, frente a los **243,713 eventos** y **7,551 usuarios** originales.\n",
+    "* Los tres grupos experimentales se mantienen balanceados y con un número de usuarios robusto, lo que valida la continuación del análisis A/A/B."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Paso 4: Estudio del Embudo de Eventos para Medir la Conversión por Etapa\n",
+    "\n",
+    "En este paso se construirá y analizará un embudo de conversión para comprender cómo se comportan los usuarios a lo largo de una secuencia de acciones clave.\n",
+    "\n",
+    "**Objetivos del análisis:**\n",
+    "\n",
+    "* Identificar y priorizar los eventos más frecuentes, así como la cantidad de usuarios que los realizan.\n",
+    "* Definir la secuencia lógica de pasos que un usuario sigue, desde la acción inicial hasta la conversión final (pago).\n",
+    "* Calcular la tasa de conversión entre cada paso, para medir cuántos usuarios avanzan y cuántos se pierden en el proceso.\n",
+    "* Detectar el punto de mayor fuga, es decir, la etapa en la que se pierde la mayor proporción de usuarios.\n",
+    "* Determinar el porcentaje total de usuarios que completan exitosamente todo el recorrido, desde el inicio hasta la conversión final."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Primero, analizaremos los eventos para entender su frecuencia. Calcularemos tanto la frecuencia total de cada evento como el número de usuarios únicos que lo realizaron. Finalmente, determinaremos la proporción del total de usuarios que interactuó con cada evento."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 18,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Total de usuarios únicos en el período analizado: 7534\n",
+      "\n",
+      "Eventos, frecuencia, frecuencia por usuarios únicos y proporción absoluta:\n",
+      "\n",
+      "                event_name  frequency  unique_users  user_proportion\n",
+      "0         MainScreenAppear     117328          7419        98.473586\n",
+      "1       OffersScreenAppear      46333          4593        60.963632\n",
+      "2         CartScreenAppear      42303          3734        49.561986\n",
+      "3  PaymentScreenSuccessful      33918          3539        46.973719\n",
+      "4                 Tutorial       1005           840        11.149456\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Primero, obtenemos el número total de usuarios únicos para el cálculo de la proporción\n",
+    "total_users = events_filtered['user_id'].nunique()\n",
+    "\n",
+    "# Cantidad de eventos en los registros y Frecuencia de estos eventos \n",
+    "event_summary = events_filtered.groupby('event_name').agg(frequency =('user_id','count'), unique_users = ('user_id', 'nunique')).reset_index()\n",
+    "\n",
+    "# Calculamos la proporción de usuarios que realizaron cada acción\n",
+    "event_summary['user_proportion'] = (event_summary['unique_users'] / total_users) * 100\n",
+    "\n",
+    "# Ordenamos el resultado por el número de usuarios únicos, de mayor a menor\n",
+    "event_summary_sorted = event_summary.sort_values(by='unique_users', ascending=False).reset_index(drop=True)\n",
+    "\n",
+    "# Mostramos el resumen\n",
+    "print(f\"Total de usuarios únicos en el período analizado: {total_users}\\n\")\n",
+    "print(\"Eventos, frecuencia, frecuencia por usuarios únicos y proporción absoluta:\\n\")\n",
+    "print(event_summary_sorted)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Acierto o fortaleza</b> <a class=\"tocSkip\"></a><br>\n",
+    "Tu resumen de eventos en la celda [18] es claro: frecuencia total, usuarios únicos y proporción sobre el total. Esta vista resume adopción por evento (p.ej., <code>MainScreenAppear</code> 98.47%) y sienta base para el embudo. Muy buena organización de métricas clave antes del análisis de conversión.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Oportunidad de mejora</b> <a class=\"tocSkip\"></a><br>\n",
+    "En la tabla de la celda [18], la columna <code>frequency</code> cuenta eventos totales (incluye repeticiones por usuario) y la conversión usa <code>unique_users</code>. Para evitar interpretaciones cruzadas, te recomiendo renombrar a <code>event_count</code> y mantener explícito que la conversión se basa en usuarios únicos. Consecuencia: evita confusiones entre intensidad (eventos) y adopción (usuarios). Acción: renombra columnas y, si aporta, añade <code>avg_events_per_user = event_count/unique_users</code> para ver intensidad por evento.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "La **secuencia lógica de eventos** que conforma el embudo de conversión es la siguiente:\n",
+    "\n",
+    "**MainScreenAppear → OffersScreenAppear → CartScreenAppear → PaymentScreenSuccessful**\n",
+    "\n",
+    "El evento `Tutorial` se excluirá del análisis del embudo, ya que no forma parte de la ruta principal del usuario hacia la conversión (compra).\n"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Análisis de Conversión del Embudo**\n",
+    "\n",
+    "A continuación, calcularemos la tasa de conversión en cada paso del embudo. Esto nos permitirá identificar en qué etapa se pierde la mayor proporción de usuarios y, finalmente, determinar el porcentaje total de usuarios que completan el recorrido desde la pantalla principal hasta el pago."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 19,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Tasa de conversión entre etapas del embudo:\n"
+     ]
+    },
+    {
+     "data": {
+      "text/html": [
+       "<style  type=\"text/css\" >\n",
+       "</style><table id=\"T_a3211_\" ><thead>    <tr>        <th class=\"blank level0\" ></th>        <th class=\"col_heading level0 col0\" >event_name</th>        <th class=\"col_heading level0 col1\" >unique_users</th>        <th class=\"col_heading level0 col2\" >conversion_%</th>    </tr></thead><tbody>\n",
+       "                <tr>\n",
+       "                        <th id=\"T_a3211_level0_row0\" class=\"row_heading level0 row0\" >0</th>\n",
+       "                        <td id=\"T_a3211_row0_col0\" class=\"data row0 col0\" >MainScreenAppear</td>\n",
+       "                        <td id=\"T_a3211_row0_col1\" class=\"data row0 col1\" >7419</td>\n",
+       "                        <td id=\"T_a3211_row0_col2\" class=\"data row0 col2\" >100.00%</td>\n",
+       "            </tr>\n",
+       "            <tr>\n",
+       "                        <th id=\"T_a3211_level0_row1\" class=\"row_heading level0 row1\" >1</th>\n",
+       "                        <td id=\"T_a3211_row1_col0\" class=\"data row1 col0\" >OffersScreenAppear</td>\n",
+       "                        <td id=\"T_a3211_row1_col1\" class=\"data row1 col1\" >4593</td>\n",
+       "                        <td id=\"T_a3211_row1_col2\" class=\"data row1 col2\" >61.91%</td>\n",
+       "            </tr>\n",
+       "            <tr>\n",
+       "                        <th id=\"T_a3211_level0_row2\" class=\"row_heading level0 row2\" >2</th>\n",
+       "                        <td id=\"T_a3211_row2_col0\" class=\"data row2 col0\" >CartScreenAppear</td>\n",
+       "                        <td id=\"T_a3211_row2_col1\" class=\"data row2 col1\" >3734</td>\n",
+       "                        <td id=\"T_a3211_row2_col2\" class=\"data row2 col2\" >81.30%</td>\n",
+       "            </tr>\n",
+       "            <tr>\n",
+       "                        <th id=\"T_a3211_level0_row3\" class=\"row_heading level0 row3\" >3</th>\n",
+       "                        <td id=\"T_a3211_row3_col0\" class=\"data row3 col0\" >PaymentScreenSuccessful</td>\n",
+       "                        <td id=\"T_a3211_row3_col1\" class=\"data row3 col1\" >3539</td>\n",
+       "                        <td id=\"T_a3211_row3_col2\" class=\"data row3 col2\" >94.78%</td>\n",
+       "            </tr>\n",
+       "    </tbody></table>"
+      ],
+      "text/plain": [
+       "<pandas.io.formats.style.Styler at 0x7f584cbbe490>"
+      ]
+     },
+     "metadata": {},
+     "output_type": "display_data"
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "\n",
+      "El porcentaje total de usuarios que completan el viaje es: 47.70%\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Secuencia del embudo\n",
+    "funnel_steps_order = ['MainScreenAppear', 'OffersScreenAppear', 'CartScreenAppear', 'PaymentScreenSuccessful']\n",
+    "\n",
+    "# Filtrar y ordenar los datos para que coincidan con la secuencia del embudo\n",
+    "funnel_data = event_summary_sorted.set_index('event_name').loc[funnel_steps_order].reset_index()\n",
+    "\n",
+    "# Conversión de un paso al siguiente\n",
+    "funnel_data['conversion_%'] = (funnel_data['unique_users'] / funnel_data['unique_users'].shift(1)) * 100\n",
+    "\n",
+    "# Porcentaje de usuarios que completan todo el viaje\n",
+    "total_journey_conversion = (funnel_data['unique_users'].iloc[-1] / funnel_data['unique_users'].iloc[0]) * 100\n",
+    "\n",
+    "# Tasa de conversión entre etapas\n",
+    "print(\"Tasa de conversión entre etapas del embudo:\")\n",
+    "display(funnel_data[['event_name', 'unique_users', 'conversion_%']].fillna(100).style.format({'conversion_%': '{:.2f}%'}))\n",
+    "\n",
+    "print(f\"\\nEl porcentaje total de usuarios que completan el viaje es: {total_journey_conversion:.2f}%\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Oportunidad de mejora</b> <a class=\"tocSkip\"></a><br>\n",
+    "En la celda [19], la conversión entre pasos se calcula como cociente de usuarios únicos por evento, sin asegurar que los usuarios de cada paso hayan pasado por el anterior en orden. Esto puede sobreestimar la conversión si, por ejemplo, alguien llega a <code>CartScreenAppear</code> sin pasar por <code>OffersScreenAppear</code>. Consecuencia: el embudo no es \"de trayectoria\" sino \"de adopción\", y la fuga identificada podría moverse de etapa cuando se respeta la secuencia. Acción: construye un embudo por trayectoria: ordena eventos por usuario y tiempo, marca para cada usuario el primer timestamp de cada paso, y considera al usuario en el paso k solo si completó el k-1 antes (p. ej., usando <code>sort_values</code>, <code>groupby</code> y marcas cumulativas con <code>cummax</code>). Así las tasas reflejan verdaderas transiciones.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Conclusión:** \n",
+    "\n",
+    "El análisis del embudo de conversión revela que el principal punto de fuga se encuentra al inicio del recorrido: casi el 40% de los usuarios se pierde al pasar de la pantalla principal a la de ofertas.\n",
+    "\n",
+    "Una vez superada esta etapa inicial, el embudo se vuelve muy eficiente, destacando una tasa de conversión de casi el 95% entre el carrito y el pago exitoso. A pesar de esto, el resultado final es que menos de la mitad de los usuarios (47.7%) que abren la aplicación completan una compra. La principal área de oportunidad es, por lo tanto, mejorar la motivación o la claridad para que los usuarios pasen de la pantalla principal a explorar las ofertas."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Paso 5: Análisis Estadístico de los Resultados del Experimento A/A/B"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "Ahora que comprendemos el comportamiento general de los usuarios en la aplicación, nos enfocaremos en los resultados del experimento A/A/B. En este paso, utilizaremos pruebas de hipótesis estadísticas para determinar si el cambio de fuentes tuvo un efecto significativo en la interacción del usuario.\n",
+    "\n",
+    "El análisis se dividirá en dos fases clave:\n",
+    "\n",
+    "* **Validación con una prueba A/A:** Confirmaremos que los dos grupos de control (246 y 247) son estadísticamente similares.\n",
+    "* **Análisis con la prueba A/B:** Compararemos el grupo de prueba (248) con los grupos de control para medir el impacto del cambio."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "#### Distribución de usuarios por grupo\n",
+    "Comencemos por verificar cuántos usuarios únicos tenemos en cada uno de los tres grupos."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 20,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Número de usuarios únicos por grupo:\n",
+      "exp_id\n",
+      "246    2484\n",
+      "247    2513\n",
+      "248    2537\n",
+      "Name: user_id, dtype: int64\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Usuarios únicos en cada grupo experimental\n",
+    "user_distribution = events_filtered.groupby('exp_id')['user_id'].nunique()\n",
+    "\n",
+    "print(\"Número de usuarios únicos por grupo:\")\n",
+    "print(user_distribution)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Oportunidad de mejora</b> <a class=\"tocSkip\"></a><br>\n",
+    "En la celda [20], además del conteo por grupo, conviene validar dos sanities del experimento: 1) que cada usuario pertenezca a un único <code>exp_id</code> (<code>events_filtered.groupby('user_id')['exp_id'].nunique().max()</code> debe ser 1), y 2) que la asignación esté balanceada por día (<code>events_filtered.groupby(['event_date','exp_id'])['user_id'].nunique()</code>). ¿Por qué? Así evitas mezcla de grupos por usuario y sesgos temporales (picos diarios desbalanceados). Ganancia: conclusiones más robustas y atribución correcta del efecto.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "#### Prueba A/A: Verificación de los Grupos de Control\n",
+    "Para comparar los grupos, realizaremos una prueba de hipótesis (Z-test para proporciones) para cada evento.\n",
+    "\n",
+    "* **Hipótesis Nula (H₀):** No hay una diferencia estadísticamente significativa entre la proporción de usuarios que realizan un evento en el grupo 246 y en el grupo 247.\n",
+    "* **Hipótesis Alternativa (H₁):** Sí hay una diferencia estadísticamente significativa.\n",
+    "\n",
+    "Estableceremos un nivel de significancia (alfa) de 0.05. Si el p-value resultante es menor que alfa, rechazaremos la hipótesis nula.\n",
+    "\n",
+    "*Para evitar repetir código, crearemos una función que realice esta prueba.*"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 21,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Prueba para 'MainScreenAppear' en los grupos: 246 vs 247\n",
+      "P-value: 0.7571\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para 'OffersScreenAppear' en los grupos: 246 vs 247\n",
+      "P-value: 0.2481\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para 'CartScreenAppear' en los grupos: 246 vs 247\n",
+      "P-value: 0.2288\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para 'PaymentScreenSuccessful' en los grupos: 246 vs 247\n",
+      "P-value: 0.1146\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "def z_test_scipy(group1, group2, event, alpha=0.05):\n",
+    "    \n",
+    "    # Obtenemos los usuarios que hicieron el evento\n",
+    "    successes = events_filtered.groupby(['exp_id', 'event_name'])['user_id'].nunique()\n",
+    "    group1_successes = successes.loc[(group1, event)]\n",
+    "    group2_successes = successes.loc[(group2, event)]\n",
+    "    \n",
+    "    # Total de usuarios en cada grupo\n",
+    "    group1_trials = user_distribution.loc[group1]\n",
+    "    group2_trials = user_distribution.loc[group2]\n",
+    "    \n",
+    "    # Calculamos las proporciones\n",
+    "    p1 = group1_successes / group1_trials\n",
+    "    p2 = group2_successes / group2_trials\n",
+    "    \n",
+    "    # Calculamos la proporción combinada\n",
+    "    p_combined = (group1_successes + group2_successes) / (group1_trials + group2_trials)\n",
+    "    \n",
+    "    # Calculamos la diferencia y el estadístico Z\n",
+    "    difference = p1 - p2\n",
+    "    z_value = difference / mt.sqrt(p_combined * (1 - p_combined) * (1/group1_trials + 1/group2_trials))\n",
+    "    \n",
+    "    # Obtenemos el p-value usando la distribución normal de scipy\n",
+    "    distr = st.norm(0, 1)\n",
+    "    pval = (1 - distr.cdf(abs(z_value))) * 2 # Multiplicamos por 2 para una prueba de dos colas\n",
+    "    \n",
+    "    # Resultados\n",
+    "    print(f\"Prueba para '{event}' en los grupos: {group1} vs {group2}\")\n",
+    "    print(f'P-value: {pval:.4f}')\n",
+    "    \n",
+    "    if pval < alpha:\n",
+    "        print(\"Resultado: Hay una diferencia estadísticamente significativa.\\n\")\n",
+    "    else:\n",
+    "        print(\"Resultado: No hay diferencia estadísticamente significativa.\\n\")\n",
+    "\n",
+    "# --- Ejecución de la prueba A/A ---\n",
+    "# La lista de eventos y el bucle son idénticos a antes\n",
+    "funnel_events = ['MainScreenAppear', 'OffersScreenAppear', 'CartScreenAppear', 'PaymentScreenSuccessful']\n",
+    "\n",
+    "for event in funnel_events:\n",
+    "    z_test_scipy(246, 247, event)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Acierto o fortaleza</b> <a class=\"tocSkip\"></a><br>\n",
+    "La función de la celda [21] implementa un Z-test de proporciones bien formado: usa proporción combinada, estadístico Z y prueba bilateral; además, basa el cálculo en \"usuarios que realizaron el evento\" sobre el total por grupo, lo cual respeta la métrica binaria usuario-nivel. Correcto y transparente para la fase A/A.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Conclusión:** Dado que no se encontró una diferencia estadísticamente significativa en ninguna de las etapas del embudo, podemos concluir que la división de los grupos de control es correcta y fiable. Esto valida nuestro sistema de pruebas y nos permite proseguir con el análisis del grupo experimental (248)."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "#### Prueba A/B: Comparación con los Grupos de Control\n",
+    "Ahora compararemos el grupo de prueba (248) con los grupos de control de dos maneras:\n",
+    "\n",
+    "1. Contra cada grupo de control por separado (248 vs. 246 y 248 vs. 247).\n",
+    "2. Contra una combinación de los dos grupos de control (248 vs. 246+247).\n",
+    "\n",
+    "Comencemos con la primera parte, ya que podemos reutilizar la función run_z_test_scipy que ya creamos."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "##### 1. Comparación con Controles Individuales\n",
+    "Ejecutaremos nuestra prueba de hipótesis para cada evento del embudo, comparando el grupo de prueba 248 con cada uno de los grupos de control."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 22,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "--- Comparando Grupo de Prueba (248) vs. Control 1 (246) ---\n",
+      "Prueba para 'MainScreenAppear' en los grupos: 246 vs 248\n",
+      "P-value: 0.2950\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para 'OffersScreenAppear' en los grupos: 246 vs 248\n",
+      "P-value: 0.2084\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para 'CartScreenAppear' en los grupos: 246 vs 248\n",
+      "P-value: 0.0784\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para 'PaymentScreenSuccessful' en los grupos: 246 vs 248\n",
+      "P-value: 0.2123\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "--------------------------------------------------------\n",
+      "\n",
+      "--- Comparando Grupo de Prueba (248) vs. Control 2 (247) ---\n",
+      "Prueba para 'MainScreenAppear' en los grupos: 247 vs 248\n",
+      "P-value: 0.4587\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para 'OffersScreenAppear' en los grupos: 247 vs 248\n",
+      "P-value: 0.9198\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para 'CartScreenAppear' en los grupos: 247 vs 248\n",
+      "P-value: 0.5786\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para 'PaymentScreenSuccessful' en los grupos: 247 vs 248\n",
+      "P-value: 0.7373\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n"
+     ]
+    }
+   ],
+   "source": [
+    "# La lista de eventos y el nivel de significancia son los mismos\n",
+    "funnel_events = ['MainScreenAppear', 'OffersScreenAppear', 'CartScreenAppear', 'PaymentScreenSuccessful']\n",
+    "alpha = 0.05\n",
+    "\n",
+    "# --- Comparación 248 (Prueba) vs 246 (Control) ---\n",
+    "print(\"--- Comparando Grupo de Prueba (248) vs. Control 1 (246) ---\")\n",
+    "for event in funnel_events:\n",
+    "    z_test_scipy(246, 248, event, alpha)\n",
+    "\n",
+    "print(\"--\"*28 + \"\\n\") # Separador para mayor claridad\n",
+    "\n",
+    "# --- Comparación 248 (Prueba) vs 247 (Control) ---\n",
+    "print(\"--- Comparando Grupo de Prueba (248) vs. Control 2 (247) ---\")\n",
+    "for event in funnel_events:\n",
+    "    z_test_scipy(247, 248, event, alpha)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Oportunidad de mejora</b> <a class=\"tocSkip\"></a><br>\n",
+    "En la celda [22], reportas p-values, pero agregar tamaño de efecto y un intervalo de confianza ayuda a interpretar relevancia práctica. ¿Por qué? Una diferencia pequeña puede ser no significativa pero igualmente útil si supera un umbral de negocio, y el IC muestra precisión. Acción: calcula <code>diff = p1 - p2</code> y un IC del 95% con aproximación normal: <code>se = sqrt(p_pool*(1-p_pool)*(1/n1+1/n2))</code>, <code>IC = diff ± 1.96*se</code>. Así comunicas \"cuánto\" y \"con qué certeza\" además de \"si es significativo\".\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-warning\">\n",
+    "<b>Oportunidad de mejora</b> <a class=\"tocSkip\"></a><br>\n",
+    "Aunque discutes Bonferroni al final, para reforzar la interpretación de la celda [22], podrías mostrar los p-values ya ajustados en el mismo bloque (p.ej., Bonferroni u Holm-Bonferroni). ¿Por qué? Presentar el ajuste junto a los resultados evita decisiones sobre p-values sin contexto de comparaciones múltiples. Acción: recopila los p-values de las 12 pruebas A/B en una lista y aplica <code>statsmodels.stats.multitest.multipletests</code> con método='holm' para mayor potencia y claridad.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Conclusión de las Pruebas A/B Individuales**\n",
+    "\n",
+    "Los resultados de las pruebas de hipótesis son consistentes: no se encontró una diferencia estadísticamente significativa en el comportamiento de los usuarios entre el grupo de prueba (248) y ninguno de los dos grupos de control (246 y 247).\n",
+    "\n",
+    "Esto se aplica a todas las etapas clave del embudo de conversión. Esto significa que el cambio de tipografía no tuvo un impacto medible, ni positivo ni negativo, en las tasas de conversión. Los usuarios expuestos a la nueva fuente no mostraron una mayor ni menor tendencia a avanzar en el proceso de compra.\n",
+    "\n",
+    "Basado en esta evidencia, no existe una razón estadística para implementar el cambio de fuentes con el objetivo de mejorar las métricas de negocio. La decisión de cambiarla recaería puramente en consideraciones de diseño o marca, con la seguridad de que no perjudicará la conversión."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "##### 2. Comparación con controles combinados\n",
+    "\n",
+    "Ahora, para obtener una conclusión más robusta, agruparemos los dos grupos de control (246 y 247) en uno solo y lo compararemos con el grupo de prueba (248). Esto aumenta el tamaño de la muestra de control y la fiabilidad de nuestra prueba."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 23,
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "--- Comparando Grupo de Prueba (248) vs. Controles Combinados (246+247) ---\n",
+      "\n",
+      "Prueba para el evento: 'MainScreenAppear'\n",
+      "P-value: 0.2942\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para el evento: 'OffersScreenAppear'\n",
+      "P-value: 0.4343\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para el evento: 'CartScreenAppear'\n",
+      "P-value: 0.1818\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n",
+      "\n",
+      "Prueba para el evento: 'PaymentScreenSuccessful'\n",
+      "P-value: 0.6004\n",
+      "Resultado: No hay diferencia estadísticamente significativa.\n"
+     ]
+    }
+   ],
+   "source": [
+    "# Usuarios únicos por evento y grupo\n",
+    "successes = events_filtered.groupby(['exp_id', 'event_name'])['user_id'].nunique()\n",
+    "# Total de usuarios únicos por grupo\n",
+    "trials = user_distribution\n",
+    "\n",
+    "alpha = 0.05\n",
+    "funnel_events = ['MainScreenAppear', 'OffersScreenAppear', 'CartScreenAppear', 'PaymentScreenSuccessful']\n",
+    "\n",
+    "print(\"--- Comparando Grupo de Prueba (248) vs. Controles Combinados (246+247) ---\")\n",
+    "\n",
+    "for event in funnel_events:\n",
+    "    # Combinar los datos de los grupos de control\n",
+    "    combined_successes = successes.loc[(246, event)] + successes.loc[(247, event)]\n",
+    "    combined_trials = trials.loc[246] + trials.loc[247]\n",
+    "\n",
+    "    # Datos del grupo de prueba\n",
+    "    test_successes = successes.loc[(248, event)]\n",
+    "    test_trials = trials.loc[248]\n",
+    "\n",
+    "    # Calcular proporciones\n",
+    "    p1 = combined_successes / combined_trials\n",
+    "    p2 = test_successes / test_trials\n",
+    "    \n",
+    "    # Calcular proporción combinada general\n",
+    "    p_combined = (combined_successes + test_successes) / (combined_trials + test_trials)\n",
+    "    \n",
+    "    # Calcular Z-value y p-value\n",
+    "    difference = p1 - p2\n",
+    "    z_value = difference / mt.sqrt(p_combined * (1 - p_combined) * (1/combined_trials + 1/test_trials))\n",
+    "    distr = st.norm(0, 1)\n",
+    "    pval = (1 - distr.cdf(abs(z_value))) * 2\n",
+    "    \n",
+    "    # Resultado para el evento\n",
+    "    print(f\"\\nPrueba para el evento: '{event}'\")\n",
+    "    print(f'P-value: {pval:.4f}')\n",
+    "    if pval < alpha:\n",
+    "        print(\"Resultado: Hay una diferencia estadísticamente significativa.\")\n",
+    "    else:\n",
+    "        print(\"Resultado: No hay diferencia estadísticamente significativa.\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Acierto o fortaleza</b> <a class=\"tocSkip\"></a><br>\n",
+    "En la celda [23], combinar controles (246+247) incrementa el tamaño muestral del baseline y mejora la potencia. Al mantener la misma métrica de proporciones y repetir el Z-test, confirmas la consistencia de resultados. Esta verificación adicional da más solvencia a la conclusión de no diferencia para la nueva tipografía.\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Cierre:** Después de combinar los grupos de control y repetir las pruebas, contamos con un fundamento estadístico más robusto para asegurar que la implementación de los cambios en las fuentes no influirá de manera negativa ni positiva en las conversiones."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "##### **Reflexión sobre el Nivel de Significancia Estadística**\n",
+    "\n",
+    "Finalmente, es crucial evaluar el rigor de nuestras pruebas de hipótesis, especialmente considerando que se realizaron múltiples comparaciones.\n",
+    "\n",
+    "**¿Qué nivel de significancia se estableció?**  \n",
+    "Para todas las pruebas de hipótesis, se utilizó un nivel de significancia (alfa) de **0.05**, lo que implica aceptar un 5 % de probabilidad de cometer un error de Tipo I (falso positivo).\n",
+    "\n",
+    "**¿Cuántas pruebas de hipótesis se realizaron?**  \n",
+    "Se llevaron a cabo un total de **16 pruebas de hipótesis** para cubrir todas las comparaciones necesarias:\n",
+    "- 4 pruebas para la comparación A/A (246 vs 247)  \n",
+    "- 4 pruebas para la comparación A/B (248 vs 246)  \n",
+    "- 4 pruebas para la comparación A/B (248 vs 247)  \n",
+    "- 4 pruebas para la comparación A/B con el grupo combinado (248 vs 246+247)\n",
+    "\n",
+    "**¿Cuál debería ser el nivel de significancia ajustado?**  \n",
+    "Al realizar múltiples comparaciones, aumenta el riesgo acumulado de obtener falsos positivos. Para controlar este riesgo, se puede aplicar la **corrección de Bonferroni**, que ajusta el alfa dividiéndolo por el número total de pruebas:\n",
+    "\n",
+    "**Alfa ajustado = 0.05 / 16 = 0.003125**\n",
+    "\n",
+    "Por lo tanto, un nivel de significancia más riguroso y adecuado para este análisis sería de **0.003**.\n",
+    "\n",
+    "**¿Cambiarían nuestras conclusiones con este nuevo alfa?**  \n",
+    "No. En nuestro caso, el p-value más bajo obtenido fue **muy superior a 0.05**, y por tanto, **extremadamente lejos del alfa ajustado de 0.003**.\n",
+    "\n",
+    "**Conclusión:**  \n",
+    "Incluso aplicando un criterio estadístico más estricto, **no se observa evidencia de una diferencia estadísticamente significativa entre los grupos**. No es necesario repetir las pruebas."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Conclusión Estratégica del Experimento A/A/B\n",
+    "\n",
+    "El análisis estadístico del experimento A/A/B ha demostrado de manera concluyente que el cambio de tipografía en la aplicación **no genera un impacto significativo** en el comportamiento de los usuarios. La nueva fuente **no mejora ni perjudica** las tasas de conversión en ninguna etapa del embudo.\n",
+    "\n",
+    "**Recomendación principal:**  \n",
+    "No se recomienda priorizar la implementación de este cambio de diseño con el objetivo de mejorar métricas de conversión.\n",
+    "\n",
+    "**Oportunidad de mejora identificada:**  \n",
+    "El análisis del embudo de eventos reveló una fuga significativa de usuarios (~40 %) en la transición entre la pantalla principal (`MainScreenAppear`) y la pantalla de ofertas (`OffersScreenAppear`). Enfocar los esfuerzos de optimización en esta etapa representa una oportunidad con **mayor potencial de impacto** sobre la conversión total de la aplicación."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "<div class=\"alert alert-block alert-success\">\n",
+    "<b>Comentario final</b> <a class=\"tocSkip\"></a><br>\n",
+    "¡Muy buen trabajo, Isaac! A lo largo del proyecto mostraste fortalezas muy claras:<br><br>\n",
+    "• Planteaste objetivos y un plan de trabajo ordenado, conectando embudo y experimento con sentido de negocio.<br>\n",
+    "• Realizaste un diagnóstico inicial sólido con <code>info()</code> y <code>head()</code>, validando nulos y tipos antes de transformar.<br>\n",
+    "• Estandarizaste nombres a <code>snake_case</code>, mejorando legibilidad y consistencia del DataFrame.<br>\n",
+    "• Convertiste correctamente timestamps Unix a <code>datetime</code> y generaste una columna de fecha útil para análisis diarios.<br>\n",
+    "• Detectaste y eliminaste duplicados verificando el resultado, cerrando el ciclo de calidad de datos.<br>\n",
+    "• Cuantificaste la pérdida por filtrado temporal y justificaste el corte con un análisis gráfico del periodo.<br>\n",
+    "• Comprobaste el balance de usuarios por grupo, requisito clave en A/A/B bien atendido.<br>\n",
+    "• Construiste un resumen de eventos con usuarios únicos y proporciones, dando una visión clara de adopción por evento.<br>\n",
+    "• Definiste un embudo lógico y excluiste correctamente eventos que no pertenecen a la ruta principal (Tutorial).<br>\n",
+    "• Calculaste conversiones por etapa y el recorrido total, comunicando de manera clara el punto de mayor fuga.<br>\n",
+    "• Implementaste una prueba A/A bien planteada, dando confianza en la asignación de grupos.<br>\n",
+    "• Ejecutaste Z-tests bilaterales para proporciones con formulación correcta del estadístico y p-values.<br>\n",
+    "• Consideraste el problema de comparaciones múltiples y aplicaste corrección (Bonferroni) con criterio explícito.<br>\n",
+    "• Reforzaste conclusiones comparando el grupo de prueba contra controles combinados, mejorando potencia y solidez.<br>\n",
+    "• Tradujiste hallazgos estadísticos a una recomendación de negocio clara y prudente respecto a la tipografía.<br>\n",
+    "• Señalaste una oportunidad de impacto concreto en el embudo (transición Main → Offers) alineada con métricas.<br><br>\n",
+    "¡Felicidades!\n",
+    "</div>"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.9.23"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 4
+}
